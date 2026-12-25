@@ -1,0 +1,5 @@
+volume,sw_inr_per_accepted_gearset,prs_inr_per_accepted_excluding_grinder,prs_inr_per_accepted_with_grinder,largest_term,note
+10,45087,40574,175574,yielded process,"planning allowances, not quotes"
+100,30058,23185,36685,yielded process,"planning allowances, not quotes"
+1000,25048,19094,20444,yielded grind and material,"planning allowances, not quotes"
+allowances,22544,16230,,these two cells are the pre-yield unit allowances,"maraging 4500/kg, 52100 300/kg, EDM 1800/h, grind 2000/h"

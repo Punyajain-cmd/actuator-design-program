@@ -1,0 +1,8 @@
+part_number,rev,name,qty,make_or_buy,material_or_spec,process,inspection,stock_mass_kg_planning,unit_cost_inr,status
+PRS-R0-001,R0,Screw,1,make,"52100, HRC 58-62 after grind","turn, austenitize, oil quench, temper, thread grind","lead on C0, crown, finish",0.4,,"unpriced planning BOM, not an order"
+PRS-R0-002,R0,Roller,12,make,"52100, matched set","austenitize, oil quench, temper, between-centers grind on G0, thread grind","pitch match, diameter match",0.05,,"unpriced planning BOM, not an order"
+PRS-R0-003,R0,Nut,1,make,52100,"turn, austenitize, oil quench, temper, internal thread grind","lead match to screw, flank",0.3,,"unpriced planning BOM, not an order"
+PRS-R0-004,R0,Roller timing gear,12,make,4140 or prehard,wire EDM,"tooth count, runout",0.02,,"unpriced planning BOM, not an order"
+PRS-R0-005,R0,Nut ring gear,1,make,4140,wire EDM internal,tooth count,0.15,,"unpriced planning BOM, not an order"
+PRS-R0-006,R0,Carrier,2,make,4140,"turn, drill on the index plate",roller spacing,0.1,,"unpriced planning BOM, not an order"
+PRS-R0-007,R0,Journal bearings or bushings,12,buy,catalog,purchase,fit,0,,"unpriced planning BOM, not an order"

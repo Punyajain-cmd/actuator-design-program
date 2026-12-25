@@ -1,0 +1,10 @@
+part_number,rev,name,qty,make_or_buy,material_or_spec,process,inspection,stock_mass_kg_planning,unit_cost_inr,status
+SW-R0-001,R0,Flexspline ring,1,make,18Ni-250 maraging,"turn, EDM teeth, age, finish","wall map, tooth spacing",0.121,,"unpriced planning BOM, not an order"
+SW-R0-002,R0,Circular spline,1,make,18Ni-250 maraging,"turn, EDM internal teeth, age with the flexspline","tooth spacing, pilot runout",0.4,,"unpriced planning BOM, not an order"
+SW-R0-003,R0,Wave-generator cam,1,make,4140,"turn the bore, wire-EDM the ellipse",ellipse form on C0,0.3,,"unpriced planning BOM, not an order"
+SW-R0-004,R0,Output diaphragm tube,1,make,18Ni-250 or 17-4,turn,"length, wall, concentricity",0.2,,"unpriced planning BOM, not an order"
+SW-R0-005,R0,Thin-section wave bearing,1,buy,section to suit the bore ellipse,purchase,"radial play, section",0,,"unpriced planning BOM, not an order"
+SW-R0-006,R0,Dual-disk wave generator (fallback),1,make,"4140 disks, standard bearings",turn eccentrics,eccentricity equals w,0.2,,"unpriced planning BOM, not an order"
+SW-R0-007,R0,Output bearings,2,buy,"catalog, sized at layout",purchase,as catalog,0,,"unpriced planning BOM, not an order"
+SW-R0-008,R0,Housing and bench adapter,1,make,6082 aluminum,"turn, drill the bolt circle","pilot to spline, bench datums",0.5,,"unpriced planning BOM, not an order"
+SW-R0-009,R0,Fasteners,1,buy,steel,purchase,torque,0,,"unpriced planning BOM, not an order"

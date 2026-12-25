@@ -1,0 +1,19 @@
+id,requirement,pass,method,state
+SW-REQ-01,Sustained output,"15 N.m at 60 rpm for 30 min, winding or ring temperature within the limit set before the test","Rotary bench, independent torque sensor","screening load, not a product rating"
+SW-REQ-02,One-second burst,"40 N.m at 60 rpm for 1 s, no tooth distress on a later strip-down","Same bench, initial temperature declared",screening load
+SW-REQ-03,Ratio and direction,"output turns the opposite way, 40 wave-generator turns per output turn, within 0.1 turn over 50","count marks, both encoders",from tooth counts
+SW-REQ-04,Lost motion,measured at ±15 N.m and reported; no pass number until the first pair is measured,reversal on the bench,unknown
+SW-REQ-05,Ovalization fatigue coupon,10^7 wave-generator revolutions at the design deflection without a crack,"spin the wave generator, dye penetrant or section","coupon gate, not a product life"
+SW-REQ-06,Thermal derate,"reported available torque stays at or below the torque that holds temperature, and the log says why it reduced",compare the report to the bench torque and a thermocouple,first smart function
+SW-REQ-07,Aging distortion,"after a free age, pitch-line spacing change at or below 7.64 um and the wall still at or below 0.669 mm. A larger spacing change means the teeth are finish-cut after aging and measured again","same rings, wall jaws and rotary index, before and after the age",process gate from the mesh gap and the ovalization screen
+SW-REQ-08,Incoming maraging hardness,"solution-annealed bar, about 30 HRC, checked before the wall is turned. The bar is not annealed again",hardness tester on the delivered heat,incoming gate
+SW-REQ-09,Aging contraction,coupon from the delivered heat measured before the rings are cut to size. Flexspline and circular spline aged together,"length coupon, then the same rings before and after the age","published shrink is a band, not our measurement"
+SW-REQ-10,EDM recast,section of the first tooth coupon shows the recast after skim cuts. Remaining recast is removed and the section is repeated,metallographic section,process gate before the fatigue run
+PRS-REQ-01,Continuous force class,"5 kN at 50 mm/s, nut temperature within the limit set before the test",linear bench or load frame plus a drive,screening class
+PRS-REQ-02,Peak force,"15 kN for 1 s, no brinell visible at 20x on a sacrificed contact",load frame,screening class
+PRS-REQ-03,Lead,advance per turn within 1% of 5.000 mm on the first kinematic coupon,indicator and angle,"kinematic gate, tighter lead comes from C0"
+PRS-REQ-04,Pitch match,"cumulative lead mismatch over the engagement at or below 11.58 um, roller axial match at or below 1.08 um",C0,from the load-share model
+PRS-REQ-05,Hardness after quench and temper,58 to 62 HRC after the oil quench and the 180 C temper,"hardness tester on the screw, a roller, and the nut",process gate before the 5 kN test
+PRS-REQ-06,Decarburization,section of one hardened blank. Atmosphere is added only if decarb is deeper than the 150 um grind stock,metallographic section,process gate
+C0-REQ-01,Lead uncertainty,"expanded uncertainty at or below 2.89 um on cumulative lead over the engagement, 10 repeats on a master","master artifact, both directions",one quarter of the lead tolerance
+C0-REQ-02,Roller match uncertainty,expanded uncertainty at or below 0.27 um comparing rollers in one set,paired measurement at the same temperature,one quarter of the match tolerance; this is the tighter instrument demand

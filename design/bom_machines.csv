@@ -1,0 +1,24 @@
+machine,item,planning_inr,make_or_buy
+C0,Granite reference beam,40000,buy
+C0,"Linear scale, 150 mm, error under 0.5 um after compensation",120000,buy
+C0,"Contact probe, repeatability under 0.2 um",35000,buy
+C0,Rotary index encoder,40000,buy
+C0,"Centers, slide, frame, Abbe-aligned carriage",90000,make
+C0,Build and master-artifact calibration labor,100000,make
+G0,Workhead spindle and rotary encoder,180000,"buy spindle, make mount"
+G0,Table slide and linear scale,160000,"make slide, buy scale"
+G0,External grinding spindle and single-rib wheel dresser,200000,"buy spindle, make dresser mount"
+G0,"Internal grinding spindle, see speed note",280000,buy spindle
+G0,Electronic gearbox control,180000,"buy drives, write the ratio"
+G0,"Structure, guards, coolant, build labor",350000,make
+note,"Planning allowances, not quotations. C0 and G0 totals follow.",0,
+C0-total,Sum of C0 lines,425000,
+G0-total,Sum of G0 lines,1350000,
+T0,"Bed, spindle, 550 W motor, bearings, carriage, tailstock",180000,"make, buy bearings and motor"
+E0,"Tank, X Y tables, guides, wire path, dielectric loop, generator",420000,"make, buy wire guides and generator parts"
+H0,"Fibre chamber, 2415 W heaters, controller, two thermocouples",95000,make
+Q0,"Oil tank, basket, agitator, heater, thermocouple",45000,make
+P0,"Expose, etch, drill, reflow. One layer",35000,make
+R2,"Rotary dyno, torque arm, bought torque sensor",220000,"make frame, buy sensor"
+L2,"Linear bench, force cell, displacement scale",160000,"make frame, buy cell and scale"
+note-2,"T0 through L2 figures are planning allowances, not quotations.",0,

@@ -1,0 +1,85 @@
+Actuator design package, 25 December 2026
+
+Open any .FCStd file in FreeCAD 1.0. The drivers are in 00 | Parameters.
+Change a length, a tooth count, or an angle. A body that carries an expression follows it, and the schedule on the first drawing follows it.
+Adding a roller or a thread start is a copy of that body. Then set RollerCount or Starts so the spacing matches.
+
+The design record is design\DESIGN_RECORD.md. It has the selections, the requirements, the planning cost, and the measurements that are still owed.
+Money figures in that record are planning allowances, not quotes.
+
+Start with these models, all in CAD\FreeCAD
+
+02_Precision_wrist_SW40     strain-wave stage, 40:1, module 0.45 mm, 80 and 82 teeth
+03_Wave_coupon              the same stage with the diaphragm and the bench mount
+06_Linear_roller            planetary roller screw, 16 mm pitch diameter, lead 5 mm, four starts
+07_Split_nut                one roller and the nut, over the engagement length
+09_C0_comparator            lead comparator. The scale continues on the part axis past the tailstock
+12_G0_grinder               thread grinder. Lead 5 mm, cumulative mismatch 11.58 µm, roller match 1.08 µm
+24_Wall_fixture             three plain flexspline rings on an expanding mandrel, and the jaw pair
+25_EDM_coupon               one flexspline tooth, one circular-spline space, and the turned ellipse
+26_Age_plate                flexspline rings and the circular spline, face down, free. The mandrel stays out of the furnace
+27_T0_lathe                 blank lathe. Swing 80 mm, centres 200 mm
+28_E0_wire_edm              wire EDM. X and Y only, 0.25 mm wire
+29_H0_furnace               air furnace. Age at 482 C, then 52100 austenitize and temper
+30_P0_board                 one-layer board cell
+31_Q0_quench                oil quench tank. 52100 goes here between the austenitize and the temper
+
+STEP copies of every FreeCAD model are in CAD\STEP. A STEP file is the solid exported from the FCStd. Edit 00 | Parameters in the FCStd, then export again. The STEP file does not carry those parameters.
+
+The other files in CAD\FreeCAD are the bench, the process rigs, and the quadruped 6:1 baseline.
+The 6:1 unit is the bench baseline. It is not the transmission to build first.
+The first transmissions to build remain SW-R0 and PRS-R0.
+
+Later 6:1 studies, all on engineering hold. None of them is a fabrication or power-on release.
+
+output\Q6-R2, Q6-R3, and Q6-R4     earlier 6:1 studies
+output\Q6-R5                      R5 actuator and inspection station. Open index.html, then CAD\Q6_R5.FCStd
+output\Q6-R6                      reviewed R6 698-bearing prototype. Open index.html, then CAD\Q6_R6.FCStd
+output\Q6-R6-bearing-study        superseded 688 bearing geometry study. Do not fabricate from it
+output\Q6-R7                      R7 assembly. Open CAD\Q6_R7.FCStd
+output\Q6-R7C                     R7C, the governing 6:1 carrier of the later fixtures. Open index.html, then CAD\Q6_R7C.FCStd
+output\Q6-Factory-F1, F2, F3, F4  manufacturing-equipment studies. F4 is on hold for fabrication, powered operation, and hot use
+output\Q6-Fixtures-R8 and R9      fixture studies for the R7C carrier
+output\Q6-Rigs-R8 and R9-Delivery rig studies. R9 is a prototype hold
+output\Q6-Prototype-R10 to R16    first-article fixture, panel, and guard work. R16 is the latest. Open output\Q6-Prototype-R16\README.md. Release state is HOLD
+output\Robot CAD R1               an earlier copy of the models. Use CAD\FreeCAD in this package
+papers\                           design papers for SW-R0, PRS-R0, and the machines. Calculated values only. No coupon has been measured
+
+R16 depends on R12, R13, R14, and R15. Keep those folders as siblings. R15 remains the T2 and T2B assembly source. R16 adds the cutoff pod, the alignment gauge, and the T4 platen.
+
+Drawings in design\dxf are the same geometry in section or plan: the mesh, the wire path, the wall coupon, the age plate, the roller-screw flanks, C0, G0, T0, E0, H0, Q0, and P0.
+Spreadsheets: requirements.csv, cost_rollup.csv, bom_sw_r0.csv, bom_prs_r0.csv, bom_machines.csv, machine_set.csv, sw_sweep.csv, prs_sweep.csv.
+
+Numbers the models open with
+
+Strain wave     40:1, wall 0.45 mm, bore radius 17.10 mm, cam 15.55 by 14.65 mm
+Roller screw    pitch 1.25 mm, lead 5 mm, 12 rollers
+C0 acceptance   lead uncertainty 2.89 µm, roller-match uncertainty 0.27 µm
+Wall screen     a ring thicker than 0.669 mm fails the ovalization screen at 280 MPa
+Age             482 C for 3 h. Flexspline and circular spline aged together
+
+To rebuild the FreeCAD models into an empty folder, from the package root:
+
+    freecadcmd path\to\run_freecad.py path\to\empty_folder
+
+An existing file is left as it is, so do not point that command at CAD\FreeCAD.
+
+To export STEP again, after the FCStd files are in CAD\FreeCAD:
+
+    freecadcmd path\to\run_export_step.py
+
+To regenerate the design record, from the package root:
+
+    python -m design_model.run
+
+What is still a measurement
+
+Repeat a length master on C0, both directions.
+Check incoming hardness of the maraging bar.
+Turn three maraging rings on the wall fixture and read the wall before any tooth is cut.
+Wire-EDM the tooth and the space, section the coupon, assemble them with the ellipse, and measure ratio, lost motion, and temperature at 15 N·m.
+Measure the aging contraction on a coupon from the delivered heat. Age the flexspline and the circular spline together.
+Turn an unhardened roller-screw set, measure its lead on C0, then harden, quench, temper, section one blank, and grind.
+Run the screening loads on the rotary dyno and the linear bench.
+
+The later 6:1 fixtures stay on hold until the signed measurement rows in their own travelers are filled. Blank templates are not results.

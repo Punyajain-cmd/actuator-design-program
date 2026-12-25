@@ -1,0 +1,22 @@
+machine,closes,status
+C0,Scale on the part axis. The index plate mounts here.,build
+T0,"Walls, bores, journals, housing. No C axis.",build
+E0,"Teeth, timing gears, and the cam ellipse. X and Y only.",build
+H0,"Maraging age, then 52100 austenitize and temper.",build
+Q0,"Agitated oil, at or below 150 C, immediately after the 52100 austenitize.",build
+G0,"Single-point tool first, grinding wheel after the lead is measured.",build
+P0,"Expose, etch, drill, hand place, reflow. One layer.",build
+R2,15 N.m and 40 N.m. Torque arm calibrated with a weight.,build
+L2,5 kN and 15 kN.,build
+C-axis lathe,G0 cuts the unhardened thread with a single-point tool.,removed
+CNC mill,The housing is turned and drilled. The cam ellipse is wire-EDM.,removed
+Centerless grinder,G0 grinds the roller diameters between centers.,removed
+Jig borer,Carrier holes are drilled on T0 against the index plate.,removed
+Hobber,Timing gears stay on E0 until cycle time is the limit.,removed
+Separate index machine,The index plate mounts on C0.,removed
+Nut-phasing machine,An indicator sets the nut angle during assembly.,removed
+Atmosphere furnace,Air first. Add atmosphere only if decarb on a sectioned blank exceeds the grind stock.,removed
+Multilayer board and pick-and-place,"The first board is one layer, placed by hand.",removed
+"Winding, potting, balancing",The first robot unit uses a bought motor.,removed
+"Thermal press, liquid jacket, calibration stand",They do not close a tolerance on the path to a working actuator.,removed
+Separate cam-bore grinder,T0 turns the cam bore.,removed
