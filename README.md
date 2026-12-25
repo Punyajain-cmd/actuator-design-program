@@ -20,4 +20,4 @@ Open a file in `CAD/FreeCAD` with FreeCAD 1.0. The drivers are in `00 | Paramete
 
 Calculated screening values are in `design/DESIGN_RECORD.md`. Money figures are planning allowances, not quotes. The measurements still owed are listed in `HOW_TO_OPEN.txt`.
 
-The complete file archive, including the later fixture studies, is published with this project on Hugging Face.
+The complete file archive, including the later fixture studies, is at [Hugging Face](https://huggingface.co/datasets/punyajain/actuator-design-program). The project page is [punyajain-cmd.github.io/actuator-design-program](https://punyajain-cmd.github.io/actuator-design-program/).
