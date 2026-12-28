@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actuator design program · Punya Jain</title>
+<meta name="description" content="Calculated strain-wave and roller-screw actuators, complete modules, and the machines sized from the part tolerance. No coupon has been measured.">
+<meta name="author" content="Punya Jain">
+<link rel="canonical" href="{{CANONICAL}}">
+<style>
+:root{--ink:#17232f;--muted:#566273;--line:#d9dee4;--bg:#f6f4ef;--card:#fff;--accent:#1f6f6a;--warn:#8a3418}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 72px}
+a{color:#1d4e89}
+h1{font-size:2.3rem;line-height:1.1;margin:0 0 10px}
+h2{margin:40px 0 12px;font-size:1.4rem}
+h3{margin:0 0 8px;font-size:1.05rem}
+.kicker{letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:var(--muted);margin:0 0 8px}
+.note{background:#fff7f1;border-left:4px solid var(--warn);padding:10px 14px;color:#4a2a1c}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:1.35rem}
+.stat span{font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{background:#eef2f2;font-weight:600}
+.scroll{overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+label{display:block;font-size:14px;margin:8px 0}
+input[type=range]{width:100%}
+select{font:inherit;padding:4px 6px}
+.out{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-top:10px}
+.out b{text-align:right}
+svg{width:100%;height:auto;display:block;background:#fbfbfa;border:1px solid var(--line);border-radius:6px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+figure img{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);padding:8px 12px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.alt{font-size:12px;color:var(--muted);margin-left:6px}
+.cad{columns:2 260px;font-size:13px;font-family:Consolas,monospace}
+.bad{color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Calculated design · 28 December 2026 · IIT Madras</p>
+<h1>Actuator design program</h1>
+<p>Rotary and linear actuators designed from first principles, together with the machines that make and inspect them. SW-R0 is a 40:1 ring strain-wave gear. PRS-R0 is a 16 mm planetary roller screw with a 5 mm lead. SW-M0 and PRS-M0 package those transmissions as complete actuator modules. By Punya Jain.</p>
+<p class="note">No coupon, motor, or module has been measured. Screening loads are not product ratings. Money figures are planning allowances. The later 6:1 fixture studies remain on engineering hold.</p>
+<p class="links">
+<a href="https://github.com/Punyajain-cmd/actuator-design-program">GitHub repository</a>
+<a href="https://huggingface.co/datasets/punyajain/actuator-design-program">Hugging Face archive</a>
+<a href="https://punyajain-cmd.github.io/actuator-design-program/">Project page</a>
+{{RECORD}}
+{{BACK}}
+</p>
+
+<div class="stats" id="stats"></div>
+
+<h2>Explore the design</h2>
+<div class="grid">
+<section class="card">
+<h3>Motor and drive sizing</h3>
+<label>Output torque <output id="tqO"></output><input aria-label="Output torque" id="tq" type="range" min="2" max="45" step="1" value="15"></label>
+<label>Gear ratio <output id="raO"></output><input aria-label="Gear ratio" id="ra" type="range" min="20" max="100" step="5" value="40"></label>
+<label>Transmission efficiency <output id="efO"></output><input aria-label="Transmission efficiency" id="ef" type="range" min="0.5" max="0.95" step="0.01" value="0.81"></label>
+<label>Motor type <select id="mt"></select></label>
+<div class="out" id="motorOut"></div>
+</section>
+<section class="card">
+<h3>Heat at the continuous point</h3>
+<label>Module <select id="hm"><option>SW-M0</option><option>PRS-M0</option></select></label>
+<label>Convection <output id="hcO"></output><input aria-label="Convection" id="hc" type="range" min="5" max="80" step="1" value="10"></label>
+<label>Added fin area <output id="faO"></output><input aria-label="Added fin area" id="fa" type="range" min="0" max="3000" step="50" value="0"></label>
+<div class="out" id="heatOut"></div>
+<p style="font-size:13px;color:var(--muted)">The 50 K rise only compares cases. The D0 trip temperatures stay unset until the dyno measures them.</p>
+</section>
+<section class="card">
+<h3>Two-joint arm</h3>
+<label>Payload <output id="plO"></output><input aria-label="Payload" id="pl" type="range" min="0" max="3" step="0.1" value="1"></label>
+<label>Shoulder angle <output id="q1O"></output><input aria-label="Shoulder angle" id="q1" type="range" min="-90" max="90" step="5" value="0"></label>
+<label>Elbow angle <output id="q2O"></output><input aria-label="Elbow angle" id="q2" type="range" min="-120" max="120" step="5" value="0"></label>
+<svg id="armSvg" viewBox="0 0 400 220" role="img" aria-label="Arm pose"></svg>
+<div class="out" id="armOut"></div>
+</section>
+<section class="card">
+<h3>Knee linkage</h3>
+<label>Lever length <output id="lvO"></output><input aria-label="Lever length" id="lv" type="range" min="15" max="70" step="1" value="40"></label>
+<label>Joint torque <output id="jtO"></output><input aria-label="Joint torque" id="jt" type="range" min="10" max="200" step="5" value="60"></label>
+<svg id="kneeSvg" viewBox="0 0 400 220" role="img" aria-label="Actuator force across the knee range"></svg>
+<div class="out" id="kneeOut"></div>
+</section>
+</div>
+
+<h2>Design tables</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="card scroll" id="table" role="tabpanel"></div>
+
+<h2>Models</h2>
+<div class="gallery">
+{{IMAGES}}
+</div>
+
+<h2>Offline joint simulation</h2>
+<div class="card">
+<svg id="stepSvg" viewBox="0 0 800 220" role="img" aria-label="Simulated joint step response"></svg>
+<p style="font-size:13px;color:var(--muted)">Simulated 0.5 rad step of one SW-M0 joint on the calculated plant. This simulation does not drive hardware.</p>
+</div>
+
+<h2>Papers</h2>
+<ul>
+{{PAPERS}}
+</ul>
+
+<h2>Editable CAD models</h2>
+<p>Each model is a FreeCAD 1.0 file driven by its <code>00 | Parameters</code> set.</p>
+<div class="cad" id="cad"></div>
+
+<h2>Limits</h2>
+<ul>
+<li>No coupon of SW-R0 or PRS-R0 has been measured.</li>
+<li>Screening loads are surrogate bench loads, not product ratings.</li>
+<li>The tooth form is a 30 degree stub involute first cut. Commercial sale still needs a freedom-to-operate review.</li>
+<li>The papers are calculated design notes. They have not been peer reviewed.</li>
+</ul>
+</main>
+<script>
+const D={{DATA}};
+const $=id=>document.getElementById(id);
+const S=D.summary, R=S.rotary, L=S.linear, C=L.chosen;
+const fmt=(v,n=1)=>Number(v).toLocaleString('en-IN',{minimumFractionDigits:n,maximumFractionDigits:n});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function out(id,rows){$(id).innerHTML=rows.map(([k,v,bad])=>`<span>${k}</span><b class="${bad?'bad':''}">${v}</b>`).join('')}
+function bind(ids,fn){ids.forEach(i=>$(i).addEventListener('input',fn));fn()}
+
+$('stats').innerHTML=[
+ ['40:1','SW-R0 strain-wave ratio'],['5 mm','PRS-R0 lead'],
+ [fmt(R.outer_d_m*1e3,0)+' mm','SW-M0 diameter'],[fmt(L.tube_out_m*2e3,0)+' mm','PRS-M0 body diameter'],
+ [D.cad.length,'editable CAD models'],['10','design papers']
+].map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join('');
+
+const types=D.motors.filter(m=>m.module==='SW-M0');
+$('mt').innerHTML=types.map((m,i)=>`<option value="${i}">${esc(m.type)}</option>`).join('');
+bind(['tq','ra','ef','mt'],()=>{
+ const t=+$('tq').value,r=+$('ra').value,e=+$('ef').value,m=types[+$('mt').value];
+ $('tqO').textContent=t+' N·m';$('raO').textContent=r+':1';$('efO').textContent=e.toFixed(2);
+ const tm=t/(r*e),rpm=60*r,p=tm*rpm*2*Math.PI/60;
+ const rotor=Math.cbrt(2*tm/(Math.PI*m.shear_kpa*1e3));
+ const input=p/m.eta_assumed/0.95;
+ out('motorOut',[['Motor torque',fmt(tm,2)+' N·m'],['Motor speed',fmt(rpm,0)+' rpm',rpm>3600],
+  ['Rotor diameter',fmt(rotor*1e3)+' mm'],['Housing diameter',fmt(rotor*1.8e3)+' mm'],
+  ['Gear heat',fmt(t*2*Math.PI*(1/e-1),0)+' W'],['Bus current at 48 V',fmt(input/48)+' A']]);
+});
+
+bind(['hm','hc','fa'],()=>{
+ const k=$('hm').value,h=+$('hc').value,f=+$('fa').value,mod=k==='SW-M0'?R:L;
+ $('hcO').textContent=h+' W/m²K';$('faO').textContent=f+' cm²';
+ const q=S.heat_w[k],g=h*(mod.surface_m2+f/1e4),rise=q/g,tau=mod.mass_kg*500/g;
+ out('heatOut',[['Heat',fmt(q,0)+' W'],['Steady rise',fmt(rise,0)+' K',rise>50],['Time constant',fmt(tau/60,0)+' min'],
+  ['Duty share for 50 K',fmt(Math.min(1,50/rise)*100,0)+'%']]);
+});
+
+bind(['pl','q1','q2'],()=>{
+ const p=+$('pl').value,a=+$('q1').value,b=+$('q2').value,l=0.3,m=0.36,g=9.81;
+ $('plO').textContent=fmt(p)+' kg';$('q1O').textContent=a+'°';$('q2O').textContent=b+'°';
+ const t1=a*Math.PI/180,t2=(a+b)*Math.PI/180,c1=Math.cos(t1),c2=Math.cos(t2);
+ const el=g*(m*l/2+p*l)*c2,sh=g*(m*l/2+(R.mass_kg+m+p)*l)*c1+el;
+ const x0=200,y0=110,s=48,x1=x0+s*c1,y1=y0-s*Math.sin(t1),x2=x1+s*c2,y2=y1-s*Math.sin(t2);
+ $('armSvg').innerHTML=`<polyline points="${x0},${y0} ${x1},${y1} ${x2},${y2}" fill="none" stroke="#8aa0ad" stroke-width="8" stroke-linecap="round"/><circle cx="${x0}" cy="${y0}" r="11" fill="#258E87"/><circle cx="${x1}" cy="${y1}" r="11" fill="#258E87"/><circle cx="${x2}" cy="${y2}" r="${4+p*3}" fill="#E6AF4B"/>`;
+ out('armOut',[['Shoulder torque',fmt(sh)+' N·m',Math.abs(sh)>15],['Elbow torque',fmt(el)+' N·m',Math.abs(el)>15]]);
+});
+
+bind(['lv','jt'],()=>{
+ const r=+$('lv').value/1e3,T=+$('jt').value,d=0.25;
+ $('lvO').textContent=fmt(r*1e3,0)+' mm';$('jtO').textContent=T+' N·m';
+ const pts=[];for(let i=0;i<=36;i++){const q=(-45+90*i/36)*Math.PI/180,px=r*Math.sin(q),py=r*Math.cos(q),ax=px+d,len=Math.hypot(ax,py),arm=Math.abs(px*py-py*ax)/len;pts.push({i,len,f:T/arm})}
+ const lens=pts.map(p=>p.len),stroke=Math.max(...lens)-Math.min(...lens),worst=Math.max(...pts.map(p=>p.f)),top=Math.max(6000,worst*1.1);
+ const X=i=>20+i*10,Y=f=>200-f/top*180;
+ $('kneeSvg').innerHTML=`<line x1="20" x2="380" y1="${Y(5000)}" y2="${Y(5000)}" stroke="#8a3418" stroke-dasharray="5 4"/><text x="24" y="${Y(5000)-6}" font-size="12" fill="#8a3418">5 kN screening load</text><polyline fill="none" stroke="#1f6f6a" stroke-width="3" points="${pts.map(p=>X(p.i)+','+Y(p.f)).join(' ')}"/><text x="20" y="215" font-size="11" fill="#566273">-45°</text><text x="350" y="215" font-size="11" fill="#566273">+45°</text>`;
+ out('kneeOut',[['Worst actuator force',fmt(worst,0)+' N',worst>5000],['Stroke needed',fmt(stroke*1e3,0)+' mm',stroke>0.1]]);
+});
+
+const tables={
+ 'SW-M0':()=>[['Item','Value'],[['Module diameter',fmt(R.outer_d_m*1e3)+' mm'],['Module length',fmt(R.total_len_m*1e3)+' mm'],['Housing diameter',fmt(R.housing_out_m*2e3)+' mm'],['Output bearing',fmt(R.tube_out_m*2e3)+' × '+fmt(R.bearing_out_m*2e3)+' × 10 mm'],['Dowel shear at peak',fmt(R.dowel_shear_pa/1e6,0)+' MPa'],['Planning mass',fmt(R.mass_kg,2)+' kg'],['Bus current',fmt(S.drive['SW-M0'].bus_cont_a)+' A, peak '+fmt(S.drive['SW-M0'].bus_peak_a)+' A']]],
+ 'PRS-M0':()=>[['Item','Value'],[['Body diameter',fmt(L.tube_out_m*2e3)+' mm'],['Body length',fmt(L.tube_len_m*1e3,0)+' mm'],['Rod diameter',fmt(L.rod_out_m*2e3)+' mm'],['Thrust pair static',fmt(L.thrust_static_n/1e3)+' kN'],['Axial stiffness',fmt(L.k_total_n_per_m/1e6,0)+' N/µm'],['Motor with 3:1 reduction',fmt(C.torque_nm,2)+' N·m at '+fmt(C.rpm,0)+' rpm'],['Planning mass',fmt(L.mass_kg,2)+' kg'],['Bus current',fmt(S.drive['PRS-M0'].bus_cont_a)+' A, peak '+fmt(S.drive['PRS-M0'].bus_peak_a)+' A']]],
+ 'Reduction':()=>[['Ratio','Motor N·m','Peak N·m','rpm','Housing mm'],D.reduction.map(o=>[o.ratio+':1',fmt(o.torque_nm,2),fmt(o.peak_nm,2),fmt(o.rpm,0),fmt(o.housing_m*1e3)])],
+ 'Motors':()=>[['Module','Type','Shear kPa','Rotor mm','Housing mm','Loss W'],D.motors.map(m=>[m.module,m.type,m.shear_kpa,fmt(m.rotor_mm),fmt(m.housing_mm),fmt(m.loss_w,0)])],
+ 'Rotary family':()=>[['N·m','Ratio','Module mm','Wall mm','Face mm','Pitch Ø mm','Mass g','Motor N·m'],D.familyR.map(f=>[f.cont_nm,f.ratio+':1',f.module_mm,f.wall_mm,f.face_mm,f.pitch_d_mm,f.gearset_g,f.motor_nm])],
+ 'Linear family':()=>[['kN','Screw Ø mm','Lead mm','Rollers','MPa','Lead limit µm','Match µm'],D.familyL.map(f=>[f.cont_n/1e3,f.screw_d_mm,f.lead_mm,f.rollers,f.pmax_cont_mpa,f.lead_limit_um,f.roller_match_um])],
+ 'SW-R1 sensing':()=>[['Element','Output bits','N·m per count','Counts at 15 N·m'],D.encoder.map(e=>[e.element,e.output_bits,fmt(e.torque_per_count_nm,2),fmt(e.counts_at_cont,0)])],
+ 'Efficiency':()=>[['Efficiency','SW motor N·m','SW heat W','PRS screw N·m','PRS heat W'],D.eff.map(e=>[e.eta,e.sw_motor_nm,e.sw_heat_w,e.prs_screw_nm,e.prs_heat_w])],
+ 'SW-M0 parts':()=>[['Part','Name','Make or buy','Spec','₹ each'],D.bomR.map(b=>[b.part_number,b.name,b.make_or_buy,b.spec,fmt(b.planning_inr_each,0)])],
+ 'PRS-M0 parts':()=>[['Part','Name','Make or buy','Spec','₹ each'],D.bomL.map(b=>[b.part_number,b.name,b.make_or_buy,b.spec,fmt(b.planning_inr_each,0)])],
+ 'Routing':()=>[['Module','Op','Station','Operation','Hours'],D.route.map(r=>[r.module,r.op,r.station,r.operation,r.planning_h])],
+ 'Cost':()=>[['Volume','SW-M0 ₹','PRS-M0 ₹','Module yield'],D.cost.map(c=>[c.volume,fmt(c.sw_m0_per_accepted_inr,0),fmt(c.prs_m0_per_accepted_inr,0),c.module_yield_assumed])],
+};
+function show(name){
+ const [h,b]=tables[name]();
+ $('table').innerHTML='<table><thead><tr>'+h.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr></thead><tbody>'+b.map(r=>'<tr>'+r.map(x=>`<td>${esc(x)}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+ [...$('tabs').children].forEach(t=>t.setAttribute('aria-selected',t.textContent===name));
+}
+Object.keys(tables).forEach(n=>{const b=document.createElement('button');b.type='button';b.role='tab';b.textContent=n;b.onclick=()=>show(n);$('tabs').appendChild(b)});
+show('SW-M0');
+
+const st=D.step,tmax=st[st.length-1][0],ymax=Math.max(...st.map(s=>s[1]))*1.1;
+const sx=t=>30+t/tmax*750,sy=v=>200-v/ymax*180;
+$('stepSvg').innerHTML=`<line x1="30" x2="780" y1="${sy(0.5)}" y2="${sy(0.5)}" stroke="#8a3418" stroke-dasharray="5 4"/><polyline fill="none" stroke="#1f6f6a" stroke-width="3" points="${st.map(s=>sx(s[0])+','+sy(s[1])).join(' ')}"/><text x="34" y="${sy(0.5)-8}" font-size="13" fill="#8a3418">target 0.5 rad</text><text x="720" y="214" font-size="12" fill="#566273">${fmt(tmax,1)} s</text>`;
+$('cad').innerHTML=D.cad.map(c=>`<div>${esc(c)}</div>`).join('');
+</script>
+</body>
+</html>

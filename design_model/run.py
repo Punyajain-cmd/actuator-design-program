@@ -11,7 +11,7 @@ import csv
 import math
 from pathlib import Path
 
-from design_model import geometry, hertz, machines, process, roller_screw, strain_wave
+from design_model import expansion, geometry, hertz, machines, motor, process, roller_screw, strain_wave
 from design_model.roller_screw import RollerScrewDesign
 from design_model.strain_wave import StrainWaveDesign
 
@@ -20,6 +20,7 @@ OUT = ROOT / "design"
 
 
 def _checks() -> None:
+    motor.self_check()
     sphere = hertz.sphere_on_flat_check()
     if sphere["a_rel_err"] > 0.01 or sphere["p_rel_err"] > 0.01:
         raise SystemExit(f"Hertz sphere check failed: {sphere}")
@@ -433,6 +434,7 @@ def _record(
     # 25 m/s surface speed
     n_internal = 25.0 / (math.pi * wheel) * 60.0
     removed_lines = "\n".join(f"- **{name}.** {why}" for name, why in built["removed"])
+    duty = motor.duties(sw, prs)
     steel_exp = 11.7e-6
     thermal_100 = 0.100 * steel_exp * 0.2 * 1e6  # um for 0.2 K on 100 mm
 
@@ -604,6 +606,26 @@ A rough wire-EDM cut leaves a recast layer published at up to {process.RECAST_RO
 
 H0 heater power starts at {process.furnace_power_w()['heater_w']:.0f} W. That is twice a planning heat loss of {process.furnace_power_w()['loss_w']:.0f} W through 40 mm of ceramic fibre at 830 °C. The first survey gate is plus or minus {process.FURNACE_UNIFORMITY_C:.0f} °C in the work zone, the AMS 2750 class 4 band. It is not a measured furnace, and it is not a certificate.
 
+## Motor duty
+
+The first robot unit uses a bought motor. A bought motor is accepted only if it meets the duty below on the dyno. No catalog torque is adopted here.
+
+| Duty | Continuous | One-second peak | Speed | Shaft power at the continuous point |
+| --- | --- | --- | --- | --- |
+| SW-R0 motor | {duty['sw_torque_cont_nm']:.2f} N·m | {duty['sw_torque_peak_nm']:.2f} N·m | {duty['sw_speed_rpm']:.0f} rpm | {duty['sw_power_cont_w']:.0f} W |
+| PRS-R0 motor | {duty['prs_torque_cont_nm']:.2f} N·m | {duty['prs_torque_peak_nm']:.2f} N·m | {duty['prs_speed_rpm']:.0f} rpm | {duty['prs_power_cont_w']:.0f} W |
+
+The strain-wave figures use the assumed forward efficiency. The roller-screw figures divide the ideal screw torque by the assumed screw efficiency. Both efficiencies are assumptions.
+
+A later motor made here is rare-earth-free. The planning envelope is an induction rotor at {duty['shear_pa']/1000:.0f} kPa air-gap shear, stack equal to the rotor diameter, housing 1.8 times the rotor diameter. That shear is an assumption.
+
+| Planning envelope | Rotor diameter | Stack | Housing diameter | Housing length |
+| --- | --- | --- | --- | --- |
+| SW-R0 induction | {duty['sw_envelope']['rotor_diameter_m']*1e3:.2f} mm | {duty['sw_envelope']['stack_m']*1e3:.2f} mm | {duty['sw_envelope']['housing_diameter_m']*1e3:.2f} mm | {duty['sw_envelope']['housing_length_m']*1e3:.2f} mm |
+| PRS-R0 induction | {duty['prs_envelope']['rotor_diameter_m']*1e3:.2f} mm | {duty['prs_envelope']['stack_m']*1e3:.2f} mm | {duty['prs_envelope']['housing_diameter_m']*1e3:.2f} mm | {duty['prs_envelope']['housing_length_m']*1e3:.2f} mm |
+
+The editable envelopes are `CAD/FreeCAD/33_SW_motor_envelope.FCStd` and `CAD/FreeCAD/34_PRS_motor_envelope.FCStd`. The first-article layouts are `CAD/FreeCAD/35_SW_R0_first_article.FCStd` and `CAD/FreeCAD/36_PRS_R0_first_article.FCStd`. Change `00 | Parameters` and the bodies follow.
+
 ## From raw material to the robot
 
 The first robot unit uses a bought motor. Everything that carries the screening load is made here.
@@ -704,7 +726,8 @@ Planning allowances. The grinder allowance is not loaded onto the first ten scre
 
 At 1000 screws the larger of process and grinder amortization is: **{c1000['largest_term']}**. Yield is the first cost to attack on the strain-wave part, because a scrapped flexspline throws away the EDM time and the maraging. The attack is the aging-distortion coupon, not a redesign of the ratio. On the roller screw, once the grinder exists, the cost to attack is grind cycle time and the scrap of a roller that misses the match tolerance, since one bad roller scraps the set.
 
-These figures omit the motor, the drive, and the test labor of a full actuator. They are the make-here transmission parts only.
+These figures omit the motor, the drive, and the test labor of a full actuator. They are the make-here transmission parts only. The full-module figures follow.
+<!-- expansion -->
 
 ## What is still assumed
 
@@ -715,19 +738,26 @@ These figures omit the motor, the drive, and the test labor of a full actuator. 
 - One mesh zone carries 60% of the torque. A third of the teeth are in that zone. The peak tooth carries twice the zone average.
 - Rotor inertias used only in the numerical example.
 - Every rupee figure.
+- Motor shear, motor and drive efficiency, convection, the 48 V bus, and the uncertainty allocations in the module studies.
 
-Measured next, in order: C0 repeatability on a master, tooth spacing and wall thickness of three rings, lead and roller match of one screw set, then torque, heat, and lost motion on the rotary bench.
+Measured next, in order: C0 repeatability on a master, tooth spacing and wall thickness of three rings, lead and roller match of one screw set, torque, heat, and lost motion on the rotary bench, then the bought-motor duty and the delivered housing.
 
 ## Files
 
-- `design/dxf/` coupon and machine layouts, including the wire path, the age plate, T0, E0, H0, Q0, and P0
+- `design/dxf/` coupon and machine layouts, including the wire path, the age plate, T0, E0, H0, Q0, P0, and the D0 artwork
+- `board/` the one-layer thermal-derate board. Trip temperatures stay unset until the dyno measures them.
+- `design/travelers/` blank measurement rows. An empty result is not a measurement.
 - `design/bom_sw_r0.csv`, `design/bom_prs_r0.csv`, `design/bom_machines.csv`, `design/machine_set.csv`
 - `design/requirements.csv`
 - `design/cost_rollup.csv`
 - `design/sw_sweep.csv`, `design/prs_sweep.csv` the designs that passed, lightest first
+- `design/expansion/` module, motor, drive, thermal, family, sensing, uncertainty, robot, and production tables
+- `bench/` reads measurement files from the benches and the comparator. An empty file stays OPEN.
+- `control/` offline joint-control simulation. It does not drive hardware.
 - `design_model/` the calculations. Change a limit there and rerun; do not edit this record by hand.
-- `CAD/FreeCAD/` the editable solids and drawings. Open a file in FreeCAD 1.0, change `00 | Parameters`, and the bodies and the first sheet recompute.
+- `CAD/FreeCAD/` the editable solids and drawings, including the D0 board, the motor envelopes, the SW-R0 and PRS-R0 first articles, and the SW-M0 and PRS-M0 modules. Open a file in FreeCAD 1.0, change `00 | Parameters`, and the bodies and the first sheet recompute.
 - `CAD/STEP/` the solids exported from those models. Edit the FCStd, then export again.
+- `papers/` calculated design papers. No coupon and no motor has been measured.
 
 ## Next actions
 
@@ -738,7 +768,9 @@ The models for these steps are in the package. What is left is the measurement.
 3. Wire-EDM the flexspline tooth and the circular-spline space from the wire-path DXF, with skim cuts. Section the coupon. Assemble the tooth, the space, and the turned ellipse, and measure ratio, lost motion, and temperature at 15 N·m.
 4. Measure the aging contraction on a coupon from the delivered heat. Age the flexspline and the circular spline together, face down on the age plate. Remeasure the wall and the tooth spacing.
 5. Turn the unhardened PRS-R0 set. Measure its lead on C0. Then austenitize, quench in Q0, temper, section one blank, and grind. The grinder carries the lead, the cumulative mismatch, and the roller match as the acceptance to confirm before the spindle is bought.
-6. Build P0, the rotary dyno, and the linear bench. Run the screening loads before the unit is treated as a robot actuator.
+6. Build P0, etch D0, and build the rotary dyno and the linear bench. Run the screening loads. Write the measured trip temperatures into D0 only after that run. Until then the board reports zero available torque.
+7. Measure each bought motor against the duty in this record. Record the delivered housing, then replace the planning envelope in the motor CAD with those measurements.
+8. Put the bench and comparator readings into `bench/data/` and run `python -m bench.analyze`. Feed the measured efficiency and temperature rise back into the module studies before building SW-M0 or PRS-M0.
 """
 
 
@@ -818,6 +850,8 @@ def main() -> None:
         g0,
         costs,
     )
+    more = expansion.run(OUT, sw, prs, budget["spacing_arc_m"], costs)
+    text = text.replace("<!-- expansion -->\n", more)
     (OUT / "DESIGN_RECORD.md").write_text(text, encoding="utf-8")
     print(f"SW-R0 {sw.ratio:.0f}:1  m={sw.module_m*1e3:.2f} mm  wall={sw.wall_m*1e3:.2f} mm  "
           f"oval={sw.sigma_oval_pa/1e6:.0f} MPa  mass={sw.mass_gearset_kg*1e3:.0f} g")

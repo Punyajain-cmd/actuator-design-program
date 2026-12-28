@@ -1,0 +1,9 @@
+module,type,shear_kpa,eta_assumed,rotor_mm,housing_mm,loss_w,note
+SW-M0,Induction,8.0,0.75,33.2166,59.7898,38.5827,No magnets. Rotor cage loss heats the shaft.
+SW-M0,Ferrite PM,10.0,0.85,30.8355,55.504,20.4262,Low-cost magnets. Check demagnetization at the peak current.
+SW-M0,Switched reluctance,9.0,0.8,31.9377,57.4879,28.9371,No magnets and no rotor winding. Torque ripple and noise need control.
+SW-M0,Rare-earth PM reference,20.0,0.9,24.4742,44.0535,12.8609,Reference only. This is the magnet supply the program wants to avoid.
+PRS-M0,Induction,8.0,0.75,51.4722,92.65,107.673,No magnets. Rotor cage loss heats the shaft.
+PRS-M0,Ferrite PM,10.0,0.85,47.7826,86.0086,57.0035,Low-cost magnets. Check demagnetization at the peak current.
+PRS-M0,Switched reluctance,9.0,0.8,49.4905,89.0829,80.755,No magnets and no rotor winding. Torque ripple and noise need control.
+PRS-M0,Rare-earth PM reference,20.0,0.9,37.925,68.2651,35.8911,Reference only. This is the magnet supply the program wants to avoid.

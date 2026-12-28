@@ -1,0 +1,3 @@
+module,poles,slots,rotor_m,b_gap_t,f_e_hz,turns_coil,i_phase_rms_a,wire_d_m,r_phase_ohm,copper_loss_w,kt_nm_per_a,copper_mass_kg
+SW-M0,8,12,0.0308355,0.35,160.0,77,2.89547,0.00078386,0.942867,23.7142,0.159058,0.343152
+PRS-M0,8,12,0.0477826,0.35,120.0,42,8.08041,0.00130947,0.28557,55.9372,0.212078,0.809427

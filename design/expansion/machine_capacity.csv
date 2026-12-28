@@ -1,0 +1,14 @@
+machine,hours_per_pair,pairs_per_week
+T0,15.0,2.7
+G0,9.4,4.3
+E0,8.5,4.7
+H0,7.0,5.7
+Bench,5.0,8.0
+R2,2.0,20.0
+L2,2.0,20.0
+P0,1.5,26.7
+C0,1.5,26.7
+C0 index plate,1.0,40.0
+Hardness tester,0.6,66.7
+Wall fixture,0.5,80.0
+Q0,0.2,200.0

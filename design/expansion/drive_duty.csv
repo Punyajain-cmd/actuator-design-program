@@ -1,0 +1,3 @@
+module,bus_v,motor_eta,shaft_cont_w,shaft_peak_w,input_cont_w,input_peak_w,bus_cont_a,bus_peak_a,drive_loss_w,c_bus_f,pwm_hz,switch_rating_v,switch_rating_a
+SW-M0,48.0,0.8,115.748,308.662,152.3,406.134,3.17292,8.46113,7.61502,0.000211528,20000.0,80.0,12.6917
+PRS-M0,48.0,0.8,323.02,969.06,425.026,1275.08,8.85471,26.5641,21.2513,0.000664103,20000.0,80.0,39.8462

@@ -1,0 +1,38 @@
+budget,term,u,unit,variance_share_pct,basis
+C0 lead,Linear scale after compensation,0.288675,um,66.834,0.5 um rectangular
+C0 lead,Probe repeatability,0.2,um,32.0803,0.2 um standard
+C0 lead,Temperature drift over the engagement,0.0287087,um,0.661009,0.2 K rectangular
+C0 lead,Abbe arm of 0.5 mm at 20 urad,0.0057735,um,0.0267336,residual offset
+C0 lead,Index encoder 10 arcsec,0.0222743,um,0.397912,10 arcsec rectangular
+C0 lead,combined standard,0.35311,um,100.0,root sum square
+C0 lead,expanded k=2,0.706221,um,,target 2.894 um
+C0 roller match,"Probe repeatability, mean of 16 reads",0.05,um,15.5101,0.2 um over 16 reads
+C0 roller match,Scale interpolation,0.057735,um,20.6801,0.1 um rectangular
+C0 roller match,Temperature drift during one set,0.0168875,um,1.76932,0.5 K over 5 mm
+C0 roller match,Seat repeatability,0.1,um,62.0404,planning allocation
+C0 roller match,combined standard,0.126959,um,100.0,root sum square
+C0 roller match,expanded k=2,0.253917,um,,target 0.270 um
+E0 tooth spacing,Table positioning,0.46188,um,49.9064,0.8 um rectangular
+E0 tooth spacing,Wire lag variation,0.288675,um,19.4947,0.5 um rectangular
+E0 tooth spacing,Spark gap variation,0.34641,um,28.0724,0.6 um rectangular
+E0 tooth spacing,Workpiece temperature,0.103923,um,2.52651,1 K rectangular
+E0 tooth spacing,combined standard,0.653809,um,100.0,root sum square
+E0 tooth spacing,expanded k=2,1.30762,um,,target 1.911 um
+G0 lead,Table scale,0.288675,um,10.0095,0.5 um rectangular
+G0 lead,Workhead encoder 5 arcsec,0.0111372,um,0.0148985,5 arcsec
+G0 lead,Electronic gearbox following error,0.57735,um,40.038,1 um rectangular
+G0 lead,Workpiece heating,0.287087,um,9.89969,2 K rectangular
+G0 lead,Wheel wear over one pass,0.57735,um,40.038,1 um rectangular
+G0 lead,combined standard,0.912438,um,100.0,root sum square
+G0 lead,expanded k=2,1.82488,um,,target 11.577 um
+R2 torque,Calibration mass 0.01 percent,0.000866025,N.m,0.0598643,N.m
+R2 torque,Arm length 0.05 mm,0.00433013,N.m,1.49661,N.m
+R2 torque,Sensor 0.1 percent of 50 N.m,0.0288675,N.m,66.5159,N.m
+R2 torque,Bearing friction in the fixture,0.02,N.m,31.9276,N.m planning allocation
+R2 torque,combined standard,0.0353954,N.m,100.0,root sum square
+R2 torque,expanded k=2,0.0707908,N.m,,target 0.150 N.m
+L2 force,Force cell 0.1 percent of 20 kN,11.547,N,57.134,N
+L2 force,Frame and guide friction,10.0,N,42.8505,N planning allocation
+L2 force,Misalignment 0.5 degree,0.190385,N,0.0155317,N
+L2 force,combined standard,15.2764,N,100.0,root sum square
+L2 force,expanded k=2,30.5529,N,,target 50.000 N

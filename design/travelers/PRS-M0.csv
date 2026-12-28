@@ -1,0 +1,7 @@
+id,step,required,result,instrument,operator,date,state
+PRSM0-01,Thrust pair,Record the selected thrust bearings and the applied preload.,,,,,OPEN
+PRSM0-02,Body and rod,Measure body bore and rod straightness.,,,,,OPEN
+PRSM0-03,Anti-rotation key,Check the key slides through the full stroke without binding.,,,,,OPEN
+PRSM0-04,Reduction stage,Record backlash and loss of the reduction stage.,,,,,OPEN
+PRSM0-05,Axial stiffness,Measure rod deflection under load on the linear bench.,,,,,OPEN
+PRSM0-06,Temperature rise,Record body and motor temperature rise at the screening load.,,,,,OPEN

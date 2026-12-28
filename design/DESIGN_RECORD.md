@@ -144,6 +144,26 @@ A rough wire-EDM cut leaves a recast layer published at up to 30 µm. Skim cuts 
 
 H0 heater power starts at 2415 W. That is twice a planning heat loss of 1208 W through 40 mm of ceramic fibre at 830 °C. The first survey gate is plus or minus 10 °C in the work zone, the AMS 2750 class 4 band. It is not a measured furnace, and it is not a certificate.
 
+## Motor duty
+
+The first robot unit uses a bought motor. A bought motor is accepted only if it meets the duty below on the dyno. No catalog torque is adopted here.
+
+| Duty | Continuous | One-second peak | Speed | Shaft power at the continuous point |
+| --- | --- | --- | --- | --- |
+| SW-R0 motor | 0.46 N·m | 1.23 N·m | 2400 rpm | 116 W |
+| PRS-R0 motor | 4.88 N·m | 14.65 N·m | 600 rpm | 307 W |
+
+The strain-wave figures use the assumed forward efficiency. The roller-screw figures divide the ideal screw torque by the assumed screw efficiency. Both efficiencies are assumptions.
+
+A later motor made here is rare-earth-free. The planning envelope is an induction rotor at 8 kPa air-gap shear, stack equal to the rotor diameter, housing 1.8 times the rotor diameter. That shear is an assumption.
+
+| Planning envelope | Rotor diameter | Stack | Housing diameter | Housing length |
+| --- | --- | --- | --- | --- |
+| SW-R0 induction | 33.22 mm | 33.22 mm | 59.79 mm | 53.22 mm |
+| PRS-R0 induction | 72.98 mm | 72.98 mm | 131.36 mm | 92.98 mm |
+
+The editable envelopes are `CAD/FreeCAD/33_SW_motor_envelope.FCStd` and `CAD/FreeCAD/34_PRS_motor_envelope.FCStd`. The first-article layouts are `CAD/FreeCAD/35_SW_R0_first_article.FCStd` and `CAD/FreeCAD/36_PRS_R0_first_article.FCStd`. Change `00 | Parameters` and the bodies follow.
+
 ## From raw material to the robot
 
 The first robot unit uses a bought motor. Everything that carries the screening load is made here.
@@ -255,7 +275,170 @@ Planning allowances. The grinder allowance is not loaded onto the first ten scre
 
 At 1000 screws the larger of process and grinder amortization is: **yielded grind and material**. Yield is the first cost to attack on the strain-wave part, because a scrapped flexspline throws away the EDM time and the maraging. The attack is the aging-distortion coupon, not a redesign of the ratio. On the roller screw, once the grinder exists, the cost to attack is grind cycle time and the scrap of a roller that misses the match tolerance, since one bad roller scraps the set.
 
-These figures omit the motor, the drive, and the test labor of a full actuator. They are the make-here transmission parts only.
+These figures omit the motor, the drive, and the test labor of a full actuator. They are the make-here transmission parts only. The full-module figures follow.
+
+## Complete actuator modules
+
+SW-R0 and PRS-R0 stay the first transmissions to build. SW-M0 and PRS-M0 wrap those same transmissions in a housing, bearings, a motor, and a drive, so the loads have a path into a robot. Bearing figures are the loads a purchased bearing has to carry. No catalog part is chosen.
+
+### SW-M0 rotary module
+
+| Item | Value |
+| --- | --- |
+| Housing outside diameter | 59.1 mm |
+| Module outside diameter | 59.8 mm |
+| Module length | 88.2 mm |
+| Output tube | 39.10 mm OD, 2.0 mm wall |
+| Output bearing envelope | 39.10 x 51.10 x 10 mm |
+| Bearing load case | 200 N radial, 2.0 N·m moment |
+| Input shaft shear at peak | 12 MPa |
+| Output tube shear at peak | 10 MPa |
+| Flange clamp friction | 25 N·m from six M3 |
+| Flange dowel shear at peak | 64 MPa on three 4 mm dowels |
+| Planning mass | 0.78 kg, motor 0.52 kg |
+
+The six M3 screws hold 25 N·m by friction against the 40 N·m peak. Three dowels are sized to carry the whole peak torque on their own.
+
+### PRS-M0 linear module
+
+| Item | Value |
+| --- | --- |
+| Body tube | 52.4 mm OD, 157 mm long |
+| Output rod | 32.4 mm OD tube, 151 mm long |
+| Rod stress and buckling at peak | 54 MPa, safety 175 |
+| Screw journal shear at peak | 75 MPa |
+| Anti-rotation key force at peak | 659 N |
+| Thrust pair static capacity | 22.5 kN |
+| Thrust pair dynamic capacity | 16.5 kN for 1000 h at the continuous point |
+| Axial stiffness | 145 N/µm, 34 µm at 5 kN |
+| Planning mass | 2.65 kg, motor 1.69 kg |
+
+A motor coupled straight to the screw is the largest part of the actuator. A reduction stage trades motor torque for motor speed.
+
+| Reduction | Motor N·m | Peak N·m | Motor rpm | Housing mm | Extra heat W |
+| --- | --- | --- | --- | --- | --- |
+| 1:1 | 4.88 | 14.65 | 600 | 131.4 | 0 |
+| 2:1 | 2.57 | 7.71 | 1200 | 106.1 | 16 |
+| 3:1 | 1.71 | 5.14 | 1800 | 92.6 | 16 |
+| 4:1 | 1.29 | 3.86 | 2400 | 84.2 | 16 |
+
+PRS-M0 uses the 3:1 stage at an assumed efficiency of 0.95.
+
+## Motors and drives
+
+Candidate motor types at the continuous duty. Shear and efficiency are assumptions for small machines.
+
+| Module | Type | Shear kPa | Rotor mm | Housing mm | Loss W |
+| --- | --- | --- | --- | --- | --- |
+| SW-M0 | Induction | 8 | 33.2 | 59.8 | 39 |
+| SW-M0 | Ferrite PM | 10 | 30.8 | 55.5 | 20 |
+| SW-M0 | Switched reluctance | 9 | 31.9 | 57.5 | 29 |
+| SW-M0 | Rare-earth PM reference | 20 | 24.5 | 44.1 | 13 |
+| PRS-M0 | Induction | 8 | 51.5 | 92.6 | 108 |
+| PRS-M0 | Ferrite PM | 10 | 47.8 | 86.0 | 57 |
+| PRS-M0 | Switched reluctance | 9 | 49.5 | 89.1 | 81 |
+| PRS-M0 | Rare-earth PM reference | 20 | 37.9 | 68.3 | 36 |
+
+A first-cut ferrite winding on a 48 V bus, 12 slots and 8 poles:
+
+| Module | Turns per coil | Wire mm | Phase A rms | Phase ohm | Copper loss W |
+| --- | --- | --- | --- | --- | --- |
+| SW-M0 | 77 | 0.78 | 2.9 | 0.943 | 23.7 |
+| PRS-M0 | 42 | 1.31 | 8.1 | 0.286 | 55.9 |
+
+Drive duty on the same bus, with motor efficiency 0.80 and drive efficiency 0.95:
+
+| Module | Input W cont | Input W peak | Bus A cont | Bus A peak | Drive loss W | Bus capacitance µF |
+| --- | --- | --- | --- | --- | --- | --- |
+| SW-M0 | 152 | 406 | 3.2 | 8.5 | 8 | 212 |
+| PRS-M0 | 425 | 1275 | 8.9 | 26.6 | 21 | 664 |
+
+## Thermal sensitivity
+
+One thermal node per module, cooled only by air from its own surface. SW-M0 sheds 50 W and PRS-M0 sheds 154 W at the continuous point, transmission and motor loss together. The 50 K rise below only compares cases. It is not a D0 trip temperature, and both D0 thresholds stay unset.
+
+| Module | h W/m²K | Steady rise K | Time constant min | Duty share for 50 K | Minutes to 50 K |
+| --- | --- | --- | --- | --- | --- |
+| SW-M0 | 5 | 504 | 65 | 10% | 6.8 |
+| SW-M0 | 10 | 252 | 32 | 20% | 7.2 |
+| SW-M0 | 20 | 126 | 16 | 40% | 8.2 |
+| SW-M0 | 40 | 63 | 8 | 79% | 12.8 |
+| PRS-M0 | 5 | 575 | 83 | 9% | 7.5 |
+| PRS-M0 | 10 | 288 | 41 | 17% | 7.9 |
+| PRS-M0 | 20 | 144 | 21 | 35% | 8.8 |
+| PRS-M0 | 40 | 72 | 10 | 70% | 12.3 |
+
+At 10 W/m²K, holding 50 K at full continuous load would take 809 cm² more surface on SW-M0 and 2541 cm² more on PRS-M0. The bench run decides whether the screening load can be continuous.
+
+## Sensitivity to the assumptions
+
+- Strain-wave tooth stress reaches 375 MPa if only 20% of the teeth mesh and one zone carries 70% of the torque. Margin 1.07.
+- With roller offsets spread across the full match limit, the worst roller carries 1.29 times the mean and sees 1542 MPa.
+- Efficiency from 0.60 to 0.90 is tabulated in `design/expansion/sensitivity_efficiency.csv`.
+
+## Later size families
+
+Candidates from the same models, on a wider grid than the R0 sweep. They wait until R0 is measured. The rotary candidates keep the motor at or below 3600 rpm and the face at least as wide, relative to the pitch diameter, as SW-R0. The strain-wave model checks bending and shear only, so the larger rotary sizes still need a tooth-contact check. The 5 kN row is PRS-R0.
+
+| Cont N·m | Ratio | Module | Wall | Face | Pitch Ø | Gearset g | Motor N·m | Motor housing mm |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5.0 | 40:1 | 0.45 | 0.45 | 8.0 | 36.0 | 30.2 | 0.154 | 41.5 |
+| 10.0 | 40:1 | 0.45 | 0.45 | 8.0 | 36.0 | 30.2 | 0.307 | 52.2 |
+| 15.0 | 40:1 | 0.45 | 0.45 | 8.0 | 36.0 | 30.2 | 0.461 | 59.8 |
+| 20.0 | 40:1 | 0.45 | 0.45 | 8.0 | 36.0 | 30.2 | 0.614 | 65.8 |
+| 30.0 | 40:1 | 0.45 | 0.45 | 8.0 | 36.0 | 30.2 | 0.921 | 75.3 |
+| 45.0 | 40:1 | 0.5 | 0.5 | 10.0 | 40.0 | 43.2 | 1.382 | 86.2 |
+
+| Cont kN | Screw Ø | Lead | Rollers | MPa | Lead limit µm | Match µm | Screw N·m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0 | 12.0 | 4.0 | 12 | 945 | 4.38 | 0.4 | 0.77 |
+| 2.5 | 12.0 | 4.0 | 12 | 1429 | 8.14 | 0.8 | 1.93 |
+| 5.0 | 16.0 | 5.0 | 12 | 1414 | 11.58 | 1.08 | 4.88 |
+| 10.0 | 25.0 | 8.0 | 12 | 1301 | 15.98 | 1.46 | 15.56 |
+| 20.0 | 32.0 | 8.0 | 12 | 1369 | 19.8 | 1.88 | 32.71 |
+
+
+## SW-R1 torque sensing
+
+A later revision. The bench torque sensor remains the ground truth.
+
+| Element | Wall mm | Length mm | Stiffness N·m/rad | Peak shear MPa | 18-bit N·m/count | 20-bit N·m/count | Resonance Hz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R0 diaphragm | 0.50 | 40 | 32768 | 39 | 0.79 | 0.20 | 129 |
+| Softer element | 0.30 | 60 | 13107 | 65 | 0.31 | 0.08 | 81 |
+
+A transmission error equal to the spacing gate reads as 13.9 N·m on the R0 diaphragm and 5.6 N·m on the softer element. SW-R1 therefore needs a measured transmission-error map before its torque estimate means anything. Resonance uses an assumed 0.05 kg·m² link.
+
+## Measurement uncertainty budgets
+
+Planning allocations, combined by root sum square and expanded by 2.
+
+| Budget | Expanded | Target | Result | Largest term |
+| --- | --- | --- | --- | --- |
+| C0 lead | 0.706 um | 2.894 um | inside | Linear scale after compensation |
+| C0 roller match | 0.254 um | 0.270 um | inside | Seat repeatability |
+| E0 tooth spacing | 1.308 um | 1.911 um | inside | Table positioning |
+| G0 lead | 1.825 um | 11.577 um | inside | Electronic gearbox following error |
+| R2 torque | 0.071 N.m | 0.150 N.m | inside | Sensor 0.1 percent of 50 N.m |
+| L2 force | 30.553 N | 50.000 N | inside | Force cell 0.1 percent of 20 kN |
+
+The rotary torque arm is calibrated with 15.29 kg on a 100 mm arm for 15 N·m.
+
+## Robot integration
+
+A two-joint arm with 300 mm links and a 1.0 kg payload needs 10.3 N·m at the shoulder and 3.5 N·m at the elbow when held horizontal. The shoulder reaches the 15 N·m screening torque at a payload of 1.80 kg.
+
+A knee linkage with a 40 mm lever over 90° needs 56 mm of stroke. At 60 N·m continuous and 160 N·m peak at the joint, the worst actuator force is 2373 N continuous and 6329 N peak.
+
+## Module production
+
+| Volume | SW-M0 ₹ per accepted module | PRS-M0 ₹ per accepted module |
+| --- | --- | --- |
+| 10 | 83,424 | 97,688 |
+| 100 | 56,078 | 63,196 |
+| 1000 | 43,128 | 47,425 |
+
+These include the motor, drive, encoder, bearings, assembly, and test as planning allowances. The busiest station is T0 at 15.0 h for one of each module, about 2.7 pairs a week on one 40 h shift. If 90% of ground rollers are good, grinding 15 gives a 90% chance of a full set of 12.
 
 ## What is still assumed
 
@@ -266,19 +449,26 @@ These figures omit the motor, the drive, and the test labor of a full actuator. 
 - One mesh zone carries 60% of the torque. A third of the teeth are in that zone. The peak tooth carries twice the zone average.
 - Rotor inertias used only in the numerical example.
 - Every rupee figure.
+- Motor shear, motor and drive efficiency, convection, the 48 V bus, and the uncertainty allocations in the module studies.
 
-Measured next, in order: C0 repeatability on a master, tooth spacing and wall thickness of three rings, lead and roller match of one screw set, then torque, heat, and lost motion on the rotary bench.
+Measured next, in order: C0 repeatability on a master, tooth spacing and wall thickness of three rings, lead and roller match of one screw set, torque, heat, and lost motion on the rotary bench, then the bought-motor duty and the delivered housing.
 
 ## Files
 
-- `design/dxf/` coupon and machine layouts, including the wire path, the age plate, T0, E0, H0, Q0, and P0
+- `design/dxf/` coupon and machine layouts, including the wire path, the age plate, T0, E0, H0, Q0, P0, and the D0 artwork
+- `board/` the one-layer thermal-derate board. Trip temperatures stay unset until the dyno measures them.
+- `design/travelers/` blank measurement rows. An empty result is not a measurement.
 - `design/bom_sw_r0.csv`, `design/bom_prs_r0.csv`, `design/bom_machines.csv`, `design/machine_set.csv`
 - `design/requirements.csv`
 - `design/cost_rollup.csv`
 - `design/sw_sweep.csv`, `design/prs_sweep.csv` the designs that passed, lightest first
+- `design/expansion/` module, motor, drive, thermal, family, sensing, uncertainty, robot, and production tables
+- `bench/` reads measurement files from the benches and the comparator. An empty file stays OPEN.
+- `control/` offline joint-control simulation. It does not drive hardware.
 - `design_model/` the calculations. Change a limit there and rerun; do not edit this record by hand.
-- `CAD/FreeCAD/` the editable solids and drawings. Open a file in FreeCAD 1.0, change `00 | Parameters`, and the bodies and the first sheet recompute.
+- `CAD/FreeCAD/` the editable solids and drawings, including the D0 board, the motor envelopes, the SW-R0 and PRS-R0 first articles, and the SW-M0 and PRS-M0 modules. Open a file in FreeCAD 1.0, change `00 | Parameters`, and the bodies and the first sheet recompute.
 - `CAD/STEP/` the solids exported from those models. Edit the FCStd, then export again.
+- `papers/` calculated design papers. No coupon and no motor has been measured.
 
 ## Next actions
 
@@ -289,4 +479,6 @@ The models for these steps are in the package. What is left is the measurement.
 3. Wire-EDM the flexspline tooth and the circular-spline space from the wire-path DXF, with skim cuts. Section the coupon. Assemble the tooth, the space, and the turned ellipse, and measure ratio, lost motion, and temperature at 15 N·m.
 4. Measure the aging contraction on a coupon from the delivered heat. Age the flexspline and the circular spline together, face down on the age plate. Remeasure the wall and the tooth spacing.
 5. Turn the unhardened PRS-R0 set. Measure its lead on C0. Then austenitize, quench in Q0, temper, section one blank, and grind. The grinder carries the lead, the cumulative mismatch, and the roller match as the acceptance to confirm before the spindle is bought.
-6. Build P0, the rotary dyno, and the linear bench. Run the screening loads before the unit is treated as a robot actuator.
+6. Build P0, etch D0, and build the rotary dyno and the linear bench. Run the screening loads. Write the measured trip temperatures into D0 only after that run. Until then the board reports zero available torque.
+7. Measure each bought motor against the duty in this record. Record the delivered housing, then replace the planning envelope in the motor CAD with those measurements.
+8. Put the bench and comparator readings into `bench/data/` and run `python -m bench.analyze`. Feed the measured efficiency and temperature rise back into the module studies before building SW-M0 or PRS-M0.

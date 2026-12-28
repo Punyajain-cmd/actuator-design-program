@@ -152,6 +152,17 @@ def circle(n,r,offset=0):
 def bolt(n,r,rad,offset=0):
     return [(x,y,rad) for x,y,a in circle(n,r,offset)]
 
+def bolt_x(n,r,rad,offset=0):
+    """Bolt circle whose pitch radius and hole radius are expressions."""
+    out=[]
+    for i in range(n):
+        a=f'{offset+360*i/n:.6f} deg'
+        out.append((f'({r}) * cos({a})',f'({r}) * sin({a})',rad))
+    return out
+
+def P(name):
+    return 'Parameters.'+name
+
 def extrude(label,profile,h):
     body=node('Part::Extrusion',label)
     body.Base=profile
@@ -816,8 +827,8 @@ def dyno():
     box('Transparent guard top',45,20,246,428,220,4,ice)
     section('Torque arm')
     dim('ArmRadius',100,'Torque-arm radius. A weight on this radius is the calibration.')
-    box('Torque arm','149 mm',span+' - 8 mm',axis,'Parameters.ArmRadius','16 mm','8 mm',bronze)
-    cyl('Calibration weight',12,'20 mm','149 mm + Parameters.ArmRadius',span,axis+' - 20 mm',gold)
+    box('Torque arm','160 mm',span,axis+' - 4 mm','8 mm','Parameters.ArmRadius','8 mm',bronze)
+    cyl('Calibration weight',12,'20 mm','164 mm',span+' + Parameters.ArmRadius',axis+' - 24 mm',gold)
 
 @assembly('12_G0_grinder','G0 thread grinder')
 def grinder():
@@ -973,22 +984,43 @@ def potting():
 def linear():
     section('Reaction structure')
     thick=dim('BaseThickness',26,'Base thickness')
-    box('Reaction base',-130,-90,'-Parameters.BaseThickness',260,180,thick,navy)
-    for x in [-95,95]:
-        cyl('Guide column',14,500,x,0,0,alloy)
-    for z in [241,460]:
-        ring('Crosshead',125,18,22,0,0,z,dark,holes=bolt(2,95,14.1))
+    dim('BaseLength',260,'Base length.')
+    dim('BaseWidth',180,'Base width.')
+    col=dim('ColumnOffset',95,'Distance from the load axis to each guide column.')
+    colr=dim('ColumnRadius',14,'Guide column radius.')
+    cross=dim('CrossheadThickness',22,'Crosshead thickness.')
+    crossr=dim('CrossheadRadius',125,'Crosshead radius.')
+    test=dim('TestLength',160,'Length of the actuator under test.')
+    testr=dim('TestRadius',33,'Radius of the actuator under test.')
+    rod=dim('ThrustRodLength',81,'Thrust rod length above the actuator.')
+    cell=dim('ForceCellLength',35,'Force cell length.')
+    cellr=dim('ForceCellRadius',35,'Force cell radius.')
+    load=dim('LoadRodLength',42,'Load rod length.')
+    drive_l=dim('ReactionDriveLength',120,'Reaction drive length.')
+    driver=dim('ReactionDriveRadius',46,'Reaction drive radius.')
+    formula('LowerCrosshead','Parameters.TestLength + Parameters.ThrustRodLength','Height of the lower crosshead.')
+    formula('CellStart','Parameters.LowerCrosshead + Parameters.CrossheadThickness','Start of the force cell.')
+    formula('LoadStart','Parameters.CellStart + Parameters.ForceCellLength','Start of the load rod.')
+    formula('DriveStart','Parameters.LoadStart + Parameters.LoadRodLength','Start of the reaction drive.')
+    formula('UpperCrosshead','Parameters.DriveStart + Parameters.ReactionDriveLength','Height of the upper crosshead.')
+    formula('ColumnLength','Parameters.UpperCrosshead + Parameters.CrossheadThickness + 18 mm','Guide column length.')
+    box('Reaction base','-Parameters.BaseLength / 2','-Parameters.BaseWidth / 2','-Parameters.BaseThickness',P('BaseLength'),P('BaseWidth'),thick,navy)
+    for s in ('','-'):
+        cyl('Guide column',colr,P('ColumnLength'),s+col,0,0,alloy)
+    holes=bolt_x(2,col,colr+' + 0.1 mm')
+    for z in (P('LowerCrosshead'),P('UpperCrosshead')):
+        ring('Crosshead',crossr,'18 mm',cross,0,0,z,dark,holes=holes)
     section('Test and load train')
-    cyl('Test cylinder',33,160,0,0,0,green)
-    cyl('Guided thrust rod',12,81,0,0,160,alloy)
-    cyl('Crosshead spigot',17.9,22,0,0,241,bronze)
-    cyl('Force cell envelope',35,35,0,0,263,ice)
-    cyl('Load rod',13,42,0,0,298,alloy)
-    cyl('Reaction drive envelope',46,120,0,0,340,navy)
-    box('Independent displacement scale',-125,47,0,15,8,440,ice)
-    box('Scale read head',-128,44,200,22,14,16,red)
-    box('Force readout',70,-80,0,40,24,18,green)
-    cyl('Stroke stop',8,'12 mm',0,0,160,gold)
+    cyl('Test cylinder',testr,test,0,0,0,green)
+    cyl('Guided thrust rod',12,rod,0,0,test,alloy)
+    cyl('Crosshead spigot',17.9,cross,0,0,P('LowerCrosshead'),bronze)
+    cyl('Force cell envelope',cellr,cell,0,0,P('CellStart'),ice)
+    cyl('Load rod',13,load,0,0,P('LoadStart'),alloy)
+    cyl('Reaction drive envelope',driver,drive_l,0,0,P('DriveStart'),navy)
+    box('Independent displacement scale','-Parameters.CrossheadRadius','Parameters.BaseWidth / 4',0,15,8,P('UpperCrosshead'),ice)
+    box('Scale read head','-Parameters.CrossheadRadius - 3 mm','Parameters.BaseWidth / 4 - 3 mm',test+' + 40 mm',22,14,16,red)
+    box('Force readout','Parameters.BaseLength / 4','-Parameters.BaseWidth / 2 + 10 mm',0,40,24,18,green)
+    cyl('Stroke stop',8,'12 mm',0,0,test,gold)
 
 @assembly('20_Precision_calibration','Small torque calibration')
 def calibration():
@@ -1412,6 +1444,482 @@ def quench():
     cyl('Agitator motor',16,'28 mm','Parameters.TankLength - 28 mm','Parameters.TankWidth / 2','Parameters.TankHeight',navy)
     box('Lid','0 mm','0 mm','Parameters.TankHeight','Parameters.TankLength','Parameters.TankWidth','6 mm',alloy)
     cyl('Drain',6,'16 mm','20 mm','Parameters.TankWidth / 2','0 mm',bronze,-Z)
+
+@assembly('32_D0_board','D0 thermal derate board')
+def d0_board():
+    """One-layer 42 mm board. Trip temperatures are not a CAD parameter."""
+    diameter=dim('BoardDiameter',42,'Board diameter. P0 exposes this blank.')
+    thick=dim('BoardThickness',1.6,'Board thickness.')
+    hole=dim('MountDrill',2.2,'Mounting hole diameter.')
+    formula('BoardRadius','Parameters.BoardDiameter / 2','Board radius.')
+    formula('MountRadius','Parameters.BoardDiameter / 2 - 4.2 mm','Mounting hole circle radius.')
+    section('Board')
+    board=ring('D0 board','Parameters.BoardRadius',0,thick,0,0,0,green,holes=bolt_x(4,P('MountRadius'),hole+' / 2',45))
+    section('Parts')
+    dim('HeaderOffset',12,'Distance from the board centre to each header.')
+    box('ATtiny85',-4.5,-3.5,thick,9,7,3.5,dark)
+    box('Gear thermistor header',-6,P('HeaderOffset'),thick,12,4,6,gold)
+    box('Supply header',-6,'-Parameters.HeaderOffset - 4 mm',thick,12,4,6,gold)
+    box('Status LED','Parameters.BoardRadius * 0.38','-Parameters.BoardRadius / 3',thick,3,2,1.5,red)
+    sheet('D0 board',board)
+
+def motor_envelope(prefix,torque_nm,speed_note):
+    rotor=dim('RotorDiameter',33.22,'Planning rotor diameter from the continuous torque and the assumed shear.')
+    formula('StackLength','Parameters.RotorDiameter','Stack length equals the rotor diameter.')
+    formula('HousingDiameter','Parameters.RotorDiameter * 1.8','Planning housing diameter.')
+    formula('HousingLength','Parameters.StackLength + 20 mm','Housing length, stack plus end allowance.')
+    shaft=dim('ShaftDiameter',8,'Shaft diameter. Match the driven bore.')
+    gap=dim('AirGap',0.5,'Radial air gap between rotor and stator.')
+    wall=dim('HousingWall',3,'Housing wall.')
+    section(prefix)
+    ring('Housing','Parameters.HousingDiameter / 2','Parameters.HousingDiameter / 2 - '+wall,'Parameters.HousingLength',0,0,0,navy)
+    stator=ring('Stator','Parameters.HousingDiameter / 2 - '+wall,'Parameters.RotorDiameter / 2 + '+gap,'Parameters.StackLength',0,0,10,bronze)
+    rotor_body=ring('Rotor','Parameters.RotorDiameter / 2',shaft+' / 2','Parameters.StackLength',0,0,10,dark)
+    cyl('Shaft','Parameters.ShaftDiameter / 2','Parameters.HousingLength + 12 mm',0,0,-6,alloy)
+    box('Terminal box', 'Parameters.HousingDiameter / 2', -8, 8, 12, 16, 10, gold)
+    sheet(speed_note,stator,rotor_body)
+
+@assembly('33_SW_motor_envelope','SW-R0 motor envelope')
+def sw_motor():
+    motor_envelope('SW-R0 bought-motor duty and induction envelope',0.46,'SW motor envelope')
+
+@assembly('34_PRS_motor_envelope','PRS-R0 motor envelope')
+def prs_motor():
+    dim('RotorDiameter',72.98,'Planning rotor diameter from the continuous screw duty and the assumed shear.')
+    formula('StackLength','Parameters.RotorDiameter','Stack length equals the rotor diameter.')
+    formula('HousingDiameter','Parameters.RotorDiameter * 1.8','Planning housing diameter.')
+    formula('HousingLength','Parameters.StackLength + 20 mm','Housing length, stack plus end allowance.')
+    dim('ShaftDiameter',12,'Shaft diameter. Match the screw coupling.')
+    dim('AirGap',0.6,'Radial air gap between rotor and stator.')
+    dim('HousingWall',4,'Housing wall.')
+    section('PRS-R0 motor envelope')
+    ring('Housing','Parameters.HousingDiameter / 2','Parameters.HousingDiameter / 2 - Parameters.HousingWall','Parameters.HousingLength',0,0,0,navy)
+    ring('Stator','Parameters.HousingDiameter / 2 - Parameters.HousingWall','Parameters.RotorDiameter / 2 + Parameters.AirGap','Parameters.StackLength',0,0,10,bronze)
+    ring('Rotor','Parameters.RotorDiameter / 2','Parameters.ShaftDiameter / 2','Parameters.StackLength',0,0,10,dark)
+    cyl('Shaft','Parameters.ShaftDiameter / 2','Parameters.HousingLength + 16 mm',0,0,-8,alloy)
+    box('Terminal box','Parameters.HousingDiameter / 2',-10,10,16,20,12,gold)
+
+@assembly('35_SW_R0_first_article','SW-R0 first article')
+def first_article():
+    wave()
+    section('Bought motor envelope')
+    dim('MotorHousingDiameter',59.79,'Planning housing, 1.8 times the 33.22 mm rotor. Replace with the delivered motor diameter after it is measured.')
+    dim('MotorHousingLength',53.22,'Planning housing length.')
+    ring('Motor housing','Parameters.MotorHousingDiameter / 2','Parameters.ShaftRadius','Parameters.MotorHousingLength',0,0,'-Parameters.MotorHousingLength',navy)
+    section('D0 board')
+    dim('BoardDiameter',42,'D0 board diameter.')
+    dim('MountDrill',2.2,'D0 mounting hole diameter.')
+    formula('MountRadius','Parameters.BoardDiameter / 2 - 4.2 mm','D0 mounting hole circle radius.')
+    ring('D0 board','Parameters.BoardDiameter / 2',6,1.6,0,0,'-Parameters.MotorHousingLength - 4 mm',green,holes=bolt_x(4,P('MountRadius'),'Parameters.MountDrill / 2',45))
+
+@assembly('36_PRS_R0_first_article','PRS-R0 first article')
+def prs_first_article():
+    prs()
+    section('Bought motor envelope')
+    dim('MotorHousingDiameter',131.36,'Planning housing, 1.8 times the 72.98 mm rotor. Replace with the delivered motor diameter after it is measured.')
+    dim('MotorHousingLength',92.98,'Planning housing length.')
+    ring('Motor housing','Parameters.MotorHousingDiameter / 2','Parameters.JournalRadius','Parameters.MotorHousingLength',0,0,'-Parameters.MotorHousingLength',navy)
+    section('D0 board')
+    dim('BoardDiameter',42,'D0 board diameter.')
+    ring('D0 board','Parameters.BoardDiameter / 2',6,1.6,0,0,'-Parameters.MotorHousingLength - 4 mm',green,holes=bolt(4,16.8,1.1,45))
+
+def link(label,x,y,z,length,width,height,angle,color):
+    """A bar that starts on the point (x, y) and runs along the angle."""
+    ox=f'({x}) + ({width}) / 2 * sin({angle})'
+    oy=f'({y}) - ({width}) / 2 * cos({angle})'
+    return box(label,ox,oy,z,length,width,height,color,angle)
+
+def rotary_module_parameters():
+    c=lambda k,d: catalog('modules.'+k,d)
+    dim('HousingWall',c('housing_wall_mm',4),'Module housing wall.')
+    dim('AdapterThickness',c('adapter_mm',6),'Motor adapter thickness.')
+    dim('OutputTubeLength',c('output_tube_length_mm',16),'Output tube length past the teeth.')
+    dim('OutputTubeWall',c('output_tube_wall_mm',2),'Output tube wall.')
+    dim('OutputBearingSection',c('output_bearing_section_mm',6),'Radial section of the output bearing.')
+    dim('OutputBearingWidth',c('output_bearing_width_mm',10),'Output bearing width.')
+    dim('OutputFlange',c('output_flange_mm',5),'Output flange thickness.')
+    dim('MotorHousingDiameter',c('sw_motor_diameter_mm',59.79),'Planning motor housing diameter.')
+    dim('MotorHousingLength',c('sw_motor_length_mm',53.22),'Planning motor housing length.')
+    dim('FlangeDrill',3.4,'M3 clearance on the output flange.')
+    dim('DowelDiameter',4,'Output flange dowel diameter.')
+    formula('OutputTubeInner','Parameters.FlexRoot','Output tube bore, sleeved over the flexspline neck.')
+    formula('OutputTubeOuter','Parameters.OutputTubeInner + Parameters.OutputTubeWall','Output tube outer radius.')
+    formula('OutputBearingOuter','Parameters.OutputTubeOuter + Parameters.OutputBearingSection','Output bearing outer radius.')
+    formula('HousingInner','max(Parameters.CircBlank; Parameters.OutputBearingOuter)','Housing bore radius.')
+    formula('HousingOuter','Parameters.HousingInner + Parameters.HousingWall','Housing outer radius.')
+    formula('HousingLength','Parameters.FaceWidth + Parameters.OutputTubeLength','Housing length.')
+    formula('MotorRadius','Parameters.MotorHousingDiameter / 2','Motor housing radius.')
+    formula('AdapterRadius','max(Parameters.MotorRadius; Parameters.HousingOuter)','Adapter outer radius.')
+    formula('MotorStart','-Parameters.AdapterThickness - Parameters.MotorHousingLength','Rear face of the motor.')
+    formula('FlangeRadius','Parameters.OutputTubeOuter + 2 mm','Output flange outer radius.')
+    formula('FlangeBoltRadius','Parameters.OutputTubeOuter - 3 mm','Output flange bolt circle radius.')
+
+def rotary_module_body():
+    section('Housing and adapter')
+    housing=ring('Module housing',P('HousingOuter'),P('HousingInner'),P('HousingLength'),0,0,0,alloy)
+    ring('Spline seat',P('HousingInner'),P('CircBlank'),P('FaceWidth'),0,0,0,dark)
+    adapter=ring('Motor adapter',P('AdapterRadius'),'Parameters.ShaftRadius + 4 mm',P('AdapterThickness'),0,0,'-Parameters.AdapterThickness',navy,
+                 holes=bolt_x(6,'Parameters.AdapterRadius - 3 mm','1.7 mm'))
+    ring('Input bearing','Parameters.ShaftRadius + 4 mm',P('ShaftRadius'),P('AdapterThickness'),0,0,'-Parameters.AdapterThickness',gold)
+    section('Input and output')
+    cyl('Input shaft',P('ShaftRadius'),'Parameters.FaceWidth + Parameters.AdapterThickness + 10 mm',0,0,'-Parameters.AdapterThickness - 10 mm',dark)
+    tube=ring('Output tube',P('OutputTubeOuter'),P('OutputTubeInner'),P('OutputTubeLength'),0,0,P('FaceWidth'),bronze)
+    ring('Output bearing',P('OutputBearingOuter'),P('OutputTubeOuter'),P('OutputBearingWidth'),0,0,
+         'Parameters.HousingLength - Parameters.OutputBearingWidth',gold)
+    ring('Bearing shoulder',P('HousingInner'),'Parameters.OutputTubeOuter + 1 mm','2 mm',0,0,
+         'Parameters.HousingLength - Parameters.OutputBearingWidth - 2 mm',dark)
+    flange=ring('Output flange',P('FlangeRadius'),'6 mm',P('OutputFlange'),0,0,P('HousingLength'),alloy,
+                holes=bolt_x(6,P('FlangeBoltRadius'),'Parameters.FlangeDrill / 2')+bolt_x(3,P('FlangeBoltRadius'),'Parameters.DowelDiameter / 2',30))
+    section('Motor and D0')
+    ring('Motor housing',P('MotorRadius'),P('ShaftRadius'),P('MotorHousingLength'),0,0,P('MotorStart'),navy)
+    dim('BoardDiameter',42,'D0 board diameter.')
+    dim('MountDrill',2.2,'D0 mounting hole diameter.')
+    formula('MountRadius','Parameters.BoardDiameter / 2 - 4.2 mm','D0 mounting hole circle radius.')
+    ring('D0 board','Parameters.BoardDiameter / 2','6 mm','1.6 mm',0,0,'Parameters.MotorStart - 4 mm',green,
+         holes=bolt_x(4,P('MountRadius'),'Parameters.MountDrill / 2',45))
+    ring('Rear cover',P('MotorRadius'),'8 mm','3 mm',0,0,'Parameters.MotorStart - 9 mm',dark)
+    return housing,adapter,tube,flange
+
+@assembly('37_SW_M0_module','SW-M0 rotary actuator module')
+def sw_m0():
+    wave()
+    rotary_module_parameters()
+    housing,adapter,tube,flange=rotary_module_body()
+    sheet('Module housing',housing)
+    sheet('Output flange',flange)
+    sheet('Motor adapter',adapter)
+
+@assembly('38_SW_M0_parts','SW-M0 machined parts')
+def sw_m0_parts():
+    dim('CircBlank',catalog('sw.circ_outer_radius',21.9),'Circular spline outer radius.')
+    dim('FlexRoot',catalog('sw.flex_root_radius',17.55),'Flexspline root radius.')
+    dim('FaceWidth',catalog('sw.face_mm',8),'Tooth face width.')
+    dim('ShaftRadius',catalog('sw.shaft_diameter_mm',8)/2,'Input shaft radius.')
+    rotary_module_parameters()
+    gap=dim('LayoutPitch',80,'Spacing between parts on the layout.')
+    section('Turned parts')
+    h=ring('Module housing',P('HousingOuter'),P('HousingInner'),P('HousingLength'),0,0,0,alloy)
+    a=ring('Motor adapter',P('AdapterRadius'),'Parameters.ShaftRadius + 4 mm',P('AdapterThickness'),gap,0,0,navy,
+           holes=bolt_x(6,'Parameters.AdapterRadius - 3 mm','1.7 mm'))
+    t=ring('Output tube',P('OutputTubeOuter'),P('OutputTubeInner'),P('OutputTubeLength'),'2 * '+gap,0,0,bronze)
+    f=ring('Output flange',P('FlangeRadius'),'6 mm',P('OutputFlange'),0,gap,0,alloy,
+           holes=bolt_x(6,P('FlangeBoltRadius'),'Parameters.FlangeDrill / 2')+bolt_x(3,P('FlangeBoltRadius'),'Parameters.DowelDiameter / 2',30))
+    s=cyl('Input shaft',P('ShaftRadius'),'Parameters.FaceWidth + Parameters.AdapterThickness + 10 mm',gap,gap,0,dark)
+    ring('Bearing shoulder',P('HousingInner'),'Parameters.OutputTubeOuter + 1 mm','2 mm','2 * '+gap,gap,0,dark)
+    sheet('Housing',h); sheet('Adapter',a); sheet('Output tube',t); sheet('Flange',f); sheet('Input shaft',s)
+
+def linear_module_parameters():
+    c=lambda k,d: catalog('modules.'+k,d)
+    dim('TubeWall',c('tube_wall_mm',3),'Body tube wall.')
+    dim('RodWall',c('rod_wall_mm',3),'Output rod wall.')
+    dim('ThrustWidth',c('thrust_width_mm',20),'Thrust bearing pair width.')
+    dim('ThrustDiameter',c('thrust_od_mm',42),'Thrust bearing pair outside diameter.')
+    dim('EndCap',c('end_cap_mm',8),'End cap thickness.')
+    dim('KeyWidth',c('key_width_mm',6),'Anti-rotation key width.')
+    dim('KeyLength',c('key_length_mm',16),'Anti-rotation key length.')
+    dim('ReductionLength',c('reduction_length_mm',20),'Length of the 3:1 reduction stage.')
+    dim('MotorHousingDiameter',c('prs_motor_diameter_mm',92.65),'Planning motor housing diameter with the 3:1 reduction.')
+    dim('MotorHousingLength',c('prs_motor_length_mm',71.47),'Planning motor housing length.')
+    scalar('Extension',0.3,'Share of the stroke extended in this view, 0 to 1.')
+    formula('FlangeOuter','Parameters.NutOuterRadius + Parameters.NutFlangeExtra','Nut flange outer radius.')
+    formula('RodOuter','Parameters.NutOuterRadius','Output rod outer radius.')
+    formula('RodInner','Parameters.RodOuter - Parameters.RodWall','Output rod inner radius.')
+    formula('TubeInner','Parameters.FlangeOuter + 1 mm','Body tube bore radius.')
+    formula('TubeOuter','Parameters.TubeInner + Parameters.TubeWall','Body tube outer radius.')
+    formula('RodLength','Parameters.ThreadLength + 30 mm','Output rod length.')
+    formula('TubeLength','Parameters.ThreadLength + 36 mm','Body tube length.')
+    formula('NutStart','Parameters.JournalLength + 8 mm + Parameters.Stroke * Parameters.Extension','Nut position.')
+    formula('RodStart','Parameters.NutStart + Parameters.Engagement + Parameters.RollerJournal','Start of the output rod.')
+    formula('RodEnd','Parameters.RodStart + Parameters.RodLength','End of the output rod.')
+    formula('ThrustStart','-Parameters.ThrustWidth','Rear of the thrust pair.')
+    formula('ReductionStart','Parameters.ThrustStart - Parameters.EndCap - Parameters.ReductionLength','Rear of the reduction stage.')
+    formula('MotorStart','Parameters.ReductionStart - Parameters.MotorHousingLength','Rear of the motor.')
+    formula('MotorRadius','Parameters.MotorHousingDiameter / 2','Motor housing radius.')
+
+@assembly('39_PRS_M0_module','PRS-M0 linear actuator module')
+def prs_m0():
+    """Module layout. The threaded set itself is 06_Linear_roller."""
+    pitch,pitch_value,trunc,trunc_value,radius,radius_value,engagement,journal,gear_face,count=prs_parameters()
+    linear_module_parameters()
+    section('Screw set, pitch representation')
+    cyl('Screw pitch cylinder',P('ScrewPitchRadius'),P('ThreadLength'),0,0,journal,alloy)
+    helix('Lead trace','Parameters.ScrewPitchRadius + 0.01 mm',P('Lead'),P('ThreadLength'),0,0,journal)
+    cyl('Drive journal',P('JournalRadius'),'Parameters.JournalLength + Parameters.ThrustWidth + Parameters.EndCap',0,0,
+        'Parameters.ThrustStart - Parameters.EndCap',dark)
+    cyl('Tail journal',P('JournalRadius'),P('JournalLength'),0,0,'Parameters.JournalLength + Parameters.ThreadLength',dark)
+    ring('Nut body',P('NutOuterRadius'),P('NutPitchRadius'),engagement,0,0,P('NutStart'),navy)
+    ring('Nut flange',P('FlangeOuter'),P('NutPitchRadius'),P('NutFlange'),0,0,'Parameters.NutStart - Parameters.NutFlange',alloy)
+    for i in range(count):
+        a=f'{i} * 360 deg / Parameters.RollerCount'
+        cyl(f'Roller {i+1} pitch body',P('RollerPitchRadius'),engagement,f'Parameters.OrbitRadius * cos({a})',f'Parameters.OrbitRadius * sin({a})',P('NutStart'),green)
+    section('Body and rod')
+    body=ring('Body tube',P('TubeOuter'),P('TubeInner'),P('TubeLength'),0,0,0,alloy,arc=270)
+    rod=ring('Output rod',P('RodOuter'),P('RodInner'),P('RodLength'),0,0,P('RodStart'),bronze)
+    ring('Rod adapter',P('RodOuter'),'Parameters.ScrewPitchRadius + 1 mm',P('RollerJournal'),0,0,'Parameters.NutStart + Parameters.Engagement',dark)
+    box('Anti-rotation key','Parameters.NutOuterRadius','-Parameters.KeyWidth / 2',P('NutStart'),'Parameters.TubeInner - Parameters.NutOuterRadius',P('KeyWidth'),P('KeyLength'),gold)
+    cap=ring('Front cap',P('TubeOuter'),'Parameters.RodOuter + 1 mm',P('EndCap'),0,0,P('TubeLength'),dark)
+    ring('Rod guide','Parameters.RodOuter + 1 mm',P('RodOuter'),P('EndCap'),0,0,P('TubeLength'),gold)
+    cyl('Rod end',P('RodOuter'),'12 mm',0,0,P('RodEnd'),dark)
+    ring('Rod eye','Parameters.RodOuter * 0.8','Parameters.RodOuter * 0.35','Parameters.RodOuter',
+         '-Parameters.RodOuter / 2',0,'Parameters.RodEnd + 12 mm + Parameters.RodOuter * 0.8',alloy,X)
+    section('Thrust and drive')
+    housing=ring('Thrust housing',P('TubeOuter'),'Parameters.ThrustDiameter / 2',P('ThrustWidth'),0,0,P('ThrustStart'),navy)
+    ring('Thrust bearing pair','Parameters.ThrustDiameter / 2',P('JournalRadius'),P('ThrustWidth'),0,0,P('ThrustStart'),gold)
+    ring('Rear cap',P('TubeOuter'),'Parameters.JournalRadius + 1 mm',P('EndCap'),0,0,'Parameters.ThrustStart - Parameters.EndCap',dark)
+    cyl('Reduction stage',P('TubeOuter'),P('ReductionLength'),0,0,P('ReductionStart'),green)
+    cyl('Motor housing',P('MotorRadius'),P('MotorHousingLength'),0,0,P('MotorStart'),navy)
+    ring('Rear clevis','Parameters.RodOuter * 0.8','Parameters.RodOuter * 0.35','Parameters.RodOuter',
+         '-Parameters.RodOuter / 2',0,'Parameters.MotorStart - Parameters.RodOuter * 0.8',alloy,X)
+    sheet('Body tube',body); sheet('Output rod',rod); sheet('Thrust housing',housing); sheet('Front cap',cap)
+
+@assembly('40_SW_R1_sensing','SW-R1 dual encoder sensing')
+def sw_r1():
+    wave()
+    section('Sensing element')
+    dim('ElementRadius',18,'Mean radius of the sensing tube.')
+    dim('ElementWall',0.3,'Wall of the sensing tube.')
+    dim('ElementLength',60,'Length of the sensing tube.')
+    formula('ElementOuter','Parameters.ElementRadius + Parameters.ElementWall / 2','Sensing tube outer radius.')
+    formula('ElementInner','Parameters.ElementRadius - Parameters.ElementWall / 2','Sensing tube inner radius.')
+    formula('ElementStart','2 * Parameters.FaceWidth + 3 mm','Start of the sensing tube.')
+    formula('ElementEnd','Parameters.ElementStart + Parameters.ElementLength','End of the sensing tube.')
+    ring('Neck coupling','Parameters.ElementOuter + 1 mm',P('FlexBore'),'3 mm',0,0,'2 * Parameters.FaceWidth',dark)
+    el=ring('Sensing tube',P('ElementOuter'),P('ElementInner'),P('ElementLength'),0,0,P('ElementStart'),ice)
+    ring('Output flange','Parameters.ElementOuter + 6 mm','8 mm','5 mm',0,0,P('ElementEnd'),alloy,
+         holes=bolt_x(6,'Parameters.ElementOuter + 3 mm','1.7 mm'))
+    section('Encoders')
+    dim('EncoderSection',4,'Radial section of each encoder ring.')
+    dim('EncoderWidth',6,'Encoder ring width.')
+    ring('Output encoder rotor','Parameters.ElementOuter + 6 mm + Parameters.EncoderSection','Parameters.ElementOuter + 6 mm',P('EncoderWidth'),0,0,P('ElementEnd'),gold)
+    ring('Output encoder stator','Parameters.ElementOuter + 12 mm + Parameters.EncoderSection','Parameters.ElementOuter + 6.5 mm + Parameters.EncoderSection',P('EncoderWidth'),0,0,P('ElementEnd'),green)
+    dim('InputLength',40,'Input shaft length behind the cam.')
+    cyl('Input shaft',P('ShaftRadius'),'Parameters.InputLength + Parameters.FaceWidth',0,0,'-Parameters.InputLength',dark)
+    ring('Motor encoder','Parameters.ShaftRadius + 8 mm',P('ShaftRadius'),P('EncoderWidth'),0,0,'-Parameters.InputLength',green)
+    ring('Housing','Parameters.ElementOuter + 16 mm + Parameters.EncoderSection','Parameters.ElementOuter + 12 mm + Parameters.EncoderSection',
+         'Parameters.ElementEnd + Parameters.EncoderWidth',0,0,0,navy,arc=270)
+    sheet('Sensing tube',el)
+
+def motor_internals(rotor_mm,shaft_mm,label):
+    dim('RotorDiameter',rotor_mm,'Rotor diameter of the ferrite candidate.')
+    formula('StackLength','Parameters.RotorDiameter','Stack length.')
+    dim('AirGap',0.5,'Radial air gap.')
+    scalar('StatorRatio',1.7,'Stator outside diameter over rotor diameter.')
+    dim('ShaftDiameter',shaft_mm,'Shaft diameter.')
+    dim('MagnetDepth',3,'Radial depth of each ferrite magnet.')
+    integer('Slots',12,'Stator slots. Copy a slot to add one.')
+    integer('Poles',8,'Rotor poles. Copy a magnet to add one.')
+    formula('StatorInner','Parameters.RotorDiameter / 2 + Parameters.AirGap','Stator bore radius.')
+    formula('StatorOuter','Parameters.RotorDiameter * Parameters.StatorRatio / 2','Stator outer radius.')
+    formula('SlotRadius','(Parameters.StatorInner + Parameters.StatorOuter) / 2','Slot centre radius.')
+    formula('SlotSize','(Parameters.StatorOuter - Parameters.StatorInner) * 0.28','Slot radius.')
+    formula('MagnetRadius','Parameters.RotorDiameter / 2 - Parameters.MagnetDepth / 2','Magnet centre radius.')
+    section(label)
+    slots=bolt_x(12,P('SlotRadius'),P('SlotSize'))
+    st=ring('Stator lamination stack',P('StatorOuter'),P('StatorInner'),P('StackLength'),0,0,0,dark,holes=slots)
+    for i,(x,y,r) in enumerate(slots):
+        cyl(f'Coil {i+1}','Parameters.SlotSize * 0.85','Parameters.StackLength + 8 mm',x,y,'-4 mm',bronze)
+    magnets=bolt_x(8,P('MagnetRadius'),'Parameters.MagnetDepth / 2',22.5)
+    ro=ring('Rotor core',P('RotorDiameter')+' / 2','Parameters.ShaftDiameter / 2',P('StackLength'),0,0,0,alloy,holes=magnets)
+    for i,(x,y,r) in enumerate(magnets):
+        cyl(f'Ferrite magnet {i+1}',r,P('StackLength'),x,y,0,red if i%2 else ice)
+    cyl('Shaft','Parameters.ShaftDiameter / 2','Parameters.StackLength + 30 mm',0,0,'-15 mm',navy)
+    sheet('Stator',st); sheet('Rotor',ro)
+
+@assembly('41_SW_ferrite_motor','SW-M0 ferrite motor candidate')
+def sw_ferrite():
+    motor_internals(30.84,8,'Ferrite PM candidate')
+
+@assembly('42_PRS_ferrite_motor','PRS-M0 ferrite motor candidate')
+def prs_ferrite():
+    motor_internals(47.78,12,'Ferrite PM candidate')
+
+@assembly('43_Drive_enclosure','Motor drive enclosure')
+def drive_enclosure():
+    dim('Length',70,'Enclosure length.')
+    dim('Width',50,'Enclosure width.')
+    dim('Height',18,'Enclosure height.')
+    dim('Wall',2,'Enclosure wall.')
+    integer('Fins',8,'Cooling fins. Copy a fin to add one.')
+    dim('FinHeight',6,'Fin height.')
+    section('Enclosure')
+    base=box('Base',0,0,0,P('Length'),P('Width'),P('Wall'),navy)
+    box('Side left',0,0,P('Wall'),P('Length'),P('Wall'),'Parameters.Height - Parameters.Wall',navy)
+    box('Side right',0,'Parameters.Width - Parameters.Wall',P('Wall'),P('Length'),P('Wall'),'Parameters.Height - Parameters.Wall',navy)
+    box('End front',0,P('Wall'),P('Wall'),P('Wall'),'Parameters.Width - 2 * Parameters.Wall','Parameters.Height - Parameters.Wall',navy)
+    box('End rear','Parameters.Length - Parameters.Wall',P('Wall'),P('Wall'),P('Wall'),'Parameters.Width - 2 * Parameters.Wall','Parameters.Height - Parameters.Wall',navy)
+    for i in range(8):
+        box(f'Fin {i+1}',0,f'{i} * Parameters.Width / Parameters.Fins','-Parameters.FinHeight',P('Length'),'1.5 mm',P('FinHeight'),alloy)
+    section('Board')
+    box('Drive PCB','Parameters.Wall + 2 mm','Parameters.Wall + 2 mm','Parameters.Wall + 3 mm','Parameters.Length - 2 * Parameters.Wall - 4 mm','Parameters.Width - 2 * Parameters.Wall - 4 mm','1.6 mm',green)
+    for i in range(6):
+        box(f'Switch {i+1}',f'8 mm + {i%3} * Parameters.Length / 6',f'8 mm + {i//3} * Parameters.Width / 3','Parameters.Wall + 4.6 mm','6 mm','5 mm','1.5 mm',dark)
+    for i in range(2):
+        cyl(f'Bus capacitor {i+1}','Parameters.Width / 10','Parameters.Height - 8 mm','Parameters.Length * 0.78',f'Parameters.Width * {0.32+0.36*i}','Parameters.Wall + 4.6 mm',gold)
+    box('Controller','Parameters.Length * 0.55','Parameters.Width * 0.4','Parameters.Wall + 4.6 mm','8 mm','8 mm','1.5 mm',dark)
+    box('Power connector','-6 mm','Parameters.Width / 2 - 6 mm','Parameters.Wall + 4 mm','6 mm','12 mm','8 mm',red)
+    sheet('Base',base)
+
+@assembly('44_Two_joint_arm','Two joint arm with SW-M0')
+def two_joint_arm():
+    c=lambda k,d: catalog('modules.'+k,d)
+    dim('UpperLink',c('arm_link_mm',300),'Shoulder to elbow.')
+    dim('ForeLink',c('arm_link_mm',300),'Elbow to payload.')
+    dim('ModuleDiameter',c('sw_motor_diameter_mm',59.79),'SW-M0 outside diameter.')
+    dim('ModuleLength',88.2,'SW-M0 length.')
+    dim('LinkSection',30,'Link section.')
+    dim('BaseHeight',200,'Height of the shoulder axis above the floor.')
+    angle_dim('ShoulderAngle',30,'Shoulder angle above horizontal.')
+    angle_dim('ElbowAngle',-60,'Elbow angle relative to the upper link.')
+    formula('ModuleRadius','Parameters.ModuleDiameter / 2','Module radius.')
+    formula('ElbowX','Parameters.UpperLink * cos(Parameters.ShoulderAngle)','Elbow position along X.')
+    formula('ElbowZ','Parameters.BaseHeight + Parameters.UpperLink * sin(Parameters.ShoulderAngle)','Elbow height.')
+    formula('TipX','Parameters.ElbowX + Parameters.ForeLink * cos(Parameters.ShoulderAngle + Parameters.ElbowAngle)','Payload position along X.')
+    formula('TipZ','Parameters.ElbowZ + Parameters.ForeLink * sin(Parameters.ShoulderAngle + Parameters.ElbowAngle)','Payload height.')
+    section('Base')
+    box('Base plate','-80 mm','-Parameters.ModuleLength / 2 - 80 mm',0,'160 mm','160 mm','12 mm',navy)
+    cyl('Pedestal','Parameters.ModuleRadius * 0.8','Parameters.BaseHeight - 12 mm - Parameters.ModuleRadius',0,'-Parameters.ModuleLength / 2','12 mm',dark)
+    section('Joints and links')
+    cyl('Shoulder module',P('ModuleRadius'),P('ModuleLength'),0,'-Parameters.ModuleLength',P('BaseHeight'),green,Y)
+    upright('Upper link','0 mm','0 mm',P('BaseHeight'),P('UpperLink'),P('LinkSection'),P('ShoulderAngle'),alloy)
+    cyl('Elbow module',P('ModuleRadius'),P('ModuleLength'),P('ElbowX'),P('LinkSection'),P('ElbowZ'),green,Y)
+    upright('Fore link',P('ElbowX'),'Parameters.LinkSection + Parameters.ModuleLength',P('ElbowZ'),P('ForeLink'),P('LinkSection'),'Parameters.ShoulderAngle + Parameters.ElbowAngle',alloy)
+    cyl('Payload envelope','Parameters.LinkSection',P('LinkSection'),P('TipX'),'2 * Parameters.LinkSection + Parameters.ModuleLength',P('TipZ'),gold,Y)
+
+def upright(label,x,y,z,length,side,angle,color):
+    """A bar in the vertical XZ plane, rising by the angle."""
+    obj=node('Part::Box',label)
+    drive(obj,'Length',length); drive(obj,'Width',side); drive(obj,'Height',side)
+    obj.Placement=App.Placement(V(0,0,0),App.Rotation(V(0,-1,0),1))
+    obj.setExpression('Placement.Rotation.Angle',angle)
+    obj.setExpression('Placement.Base.x',f'({x}) + ({side}) / 2 * sin({angle})')
+    obj.setExpression('Placement.Base.y',y)
+    obj.setExpression('Placement.Base.z',f'({z}) - ({side}) / 2 * cos({angle})')
+    return show(obj,color)
+
+@assembly('45_Knee_linkage','Knee linkage with PRS-M0')
+def knee_linkage():
+    c=lambda k,d: catalog('modules.'+k,d)
+    dim('Lever',c('knee_lever_mm',40),'Lever from the joint to the rod eye.')
+    dim('Anchor',c('knee_anchor_mm',250),'Distance from the joint to the actuator anchor.')
+    angle_dim('KneeAngle',0,'Knee angle. Zero puts the lever perpendicular to the thigh.')
+    dim('ThighLength',320,'Thigh length.')
+    dim('ShankLength',300,'Shank length.')
+    dim('LinkSection',30,'Link section.')
+    dim('BodyDiameter',52.4,'PRS-M0 body diameter.')
+    formula('TipX','Parameters.Lever * sin(Parameters.KneeAngle)','Rod eye X.')
+    formula('TipY','Parameters.Lever * cos(Parameters.KneeAngle)','Rod eye Y.')
+    formula('ActuatorLength','sqrt((Parameters.TipX + Parameters.Anchor) ^ 2 + Parameters.TipY ^ 2)','Pin to pin length of the actuator.')
+    formula('ActuatorAngle','atan2(Parameters.TipY; Parameters.TipX + Parameters.Anchor)','Actuator angle.','App::PropertyAngle')
+    section('Links')
+    box('Thigh','-Parameters.ThighLength','-Parameters.LinkSection / 2',0,P('ThighLength'),P('LinkSection'),P('LinkSection'),alloy)
+    cyl('Knee pivot','Parameters.LinkSection * 0.6','Parameters.LinkSection + 10 mm',0,0,'-5 mm',dark)
+    link('Shank','0 mm','0 mm',0,P('ShankLength'),P('LinkSection'),P('LinkSection'),'-Parameters.KneeAngle',alloy)
+    link('Lever arm','0 mm','0 mm','Parameters.LinkSection',P('Lever'),'12 mm','12 mm','90 deg - Parameters.KneeAngle',bronze)
+    section('Actuator')
+    cyl('Anchor pin','6 mm','Parameters.LinkSection + 20 mm','-Parameters.Anchor',0,0,dark)
+    link('Actuator body','-Parameters.Anchor','0 mm','Parameters.LinkSection + 12 mm','Parameters.ActuatorLength * 0.65',P('BodyDiameter'),P('BodyDiameter'),P('ActuatorAngle'),green)
+    link('Actuator rod','-Parameters.Anchor','0 mm','Parameters.LinkSection + 12 mm + Parameters.BodyDiameter / 2 - 8 mm',P('ActuatorLength'),'16 mm','16 mm',P('ActuatorAngle'),bronze)
+    cyl('Rod eye pin','5 mm','Parameters.BodyDiameter',P('TipX'),P('TipY'),P('LinkSection'),gold)
+
+@assembly('46_SW_family','Strain wave size family')
+def sw_family():
+    dim('Pitch',110,'Spacing between candidates.')
+    sizes=[('15',80,0.45,0.45,8),('30',80,0.45,0.45,8),('45',80,0.5,0.5,10)]
+    for i,(name,z,m,w,f) in enumerate(sizes):
+        section(f'{name} N.m candidate')
+        k='S'+name
+        integer(k+'Teeth',z,f'{name} N.m candidate flexspline teeth.')
+        dim(k+'Module',m,'Module.')
+        dim(k+'Wall',w,'Wall.')
+        dim(k+'Face',f,'Face width.')
+        formula(k+'Circ',f'Parameters.{k}Teeth + 2','Circular spline teeth.','App::PropertyInteger')
+        formula(k+'Bore',f'Parameters.{k}Module * Parameters.{k}Teeth / 2 - Parameters.{k}Module - Parameters.{k}Wall','Flexspline bore.')
+        formula(k+'Blank',f'Parameters.{k}Module * Parameters.{k}Circ / 2 + Parameters.{k}Module + 3 mm','Circular spline outer radius.')
+        x=f'{i} * Parameters.Pitch'
+        gear(f'{name} N.m circular spline',P(k+'Circ'),P(k+'Module'),P(k+'Face'),P(k+'Blank'),x,0,0,navy,f'180 deg / Parameters.{k}Circ',True,True)
+        gear(f'{name} N.m flexspline',P(k+'Teeth'),P(k+'Module'),P(k+'Face'),P(k+'Bore'),x,0,0,alloy,0,False,True)
+
+@assembly('47_PRS_family','Roller screw size family')
+def prs_family():
+    dim('Spacing',90,'Spacing between candidates.')
+    dim('Stroke',100,'Stroke shared by the candidates.')
+    sizes=[('1',12,4,1.0,16.0),('2p5',12,4,1.0,16.0),('5',16,4,1.25,21.25),('10',25,4,2.0,34.0),('20',32,4,2.0,44.0)]
+    for i,(name,d,s,p,e) in enumerate(sizes):
+        section(f'{name.replace("p",".")} kN candidate')
+        k='L'+name
+        dim(k+'Screw',d,'Screw pitch diameter.')
+        integer(k+'Starts',s,'Starts.')
+        dim(k+'Pitch',p,'Axial pitch.')
+        dim(k+'Engagement',e,'Engagement.')
+        formula(k+'Roller',f'Parameters.{k}Screw / Parameters.{k}Starts','Roller pitch diameter.')
+        formula(k+'Nut',f'Parameters.{k}Screw + 2 * Parameters.{k}Roller','Nut pitch diameter.')
+        formula(k+'Lead',f'Parameters.{k}Pitch * Parameters.{k}Starts','Lead.')
+        x=f'{i} * Parameters.Spacing'
+        cyl(f'{k} screw',f'Parameters.{k}Screw / 2',f'Parameters.Stroke + Parameters.{k}Engagement',x,0,0,alloy)
+        helix(f'{k} lead',f'Parameters.{k}Screw / 2 + 0.01 mm',P(k+'Lead'),f'Parameters.Stroke + Parameters.{k}Engagement',x,0,0)
+        ring(f'{k} nut',f'Parameters.{k}Nut / 2 + 4 mm',f'Parameters.{k}Nut / 2',P(k+'Engagement'),x,0,'Parameters.Stroke / 2',navy)
+        for j in range(12):
+            a=f'{30*j} deg'
+            r=f'(Parameters.{k}Screw + Parameters.{k}Roller) / 2'
+            cyl(f'{k} roller {j+1}',f'Parameters.{k}Roller / 2',P(k+'Engagement'),f'{x} + {r} * cos({a})',f'{r} * sin({a})','Parameters.Stroke / 2',green)
+
+@assembly('48_R2_module_fixture','R2 fixture for SW-M0')
+def r2_fixture():
+    dim('AxisHeight',140,'R2 axis height above the bed.')
+    dim('AxisOffset',130,'R2 axis offset across the bed.')
+    dim('ModuleDiameter',catalog('modules.sw_motor_diameter_mm',59.79),'SW-M0 outside diameter.')
+    dim('ModuleLength',88.2,'SW-M0 length.')
+    dim('PlateRadius',74,'R2 interface plate radius.')
+    dim('PlateThickness',12,'Interface plate thickness.')
+    dim('ArmRadius',100,'Torque arm radius.')
+    section('Fixture')
+    box('Bed section',0,0,'-20 mm','300 mm','Parameters.AxisOffset * 2','20 mm',navy)
+    plate=ring('Interface plate',P('PlateRadius'),'Parameters.ModuleDiameter / 2',P('PlateThickness'),'60 mm',P('AxisOffset'),P('AxisHeight'),alloy,X,
+               holes=bolt_x(6,'Parameters.PlateRadius - 13 mm','3.3 mm'))
+    box('Pedestal','50 mm','Parameters.AxisOffset - 50 mm',0,'30 mm','100 mm','Parameters.AxisHeight - Parameters.PlateRadius',dark)
+    cyl('SW-M0 under test','Parameters.ModuleDiameter / 2',P('ModuleLength'),'20 mm',P('AxisOffset'),P('AxisHeight'),green,X)
+    cyl('Output coupling','15 mm','30 mm','20 mm + Parameters.ModuleLength',P('AxisOffset'),P('AxisHeight'),gold,X)
+    box('Torque arm','30 mm + Parameters.ModuleLength',P('AxisOffset'),'Parameters.AxisHeight - 5 mm','10 mm',P('ArmRadius'),'10 mm',bronze)
+    cyl('Calibration weight','25 mm','60 mm','35 mm + Parameters.ModuleLength','Parameters.AxisOffset + Parameters.ArmRadius','Parameters.AxisHeight - 65 mm',red)
+    sheet('Interface plate',plate)
+
+@assembly('49_Roller_sorting','Roller sorting fixture')
+def roller_sorting():
+    dim('PlateLength',160,'Fixture plate length.')
+    dim('PlateWidth',60,'Fixture plate width.')
+    dim('PlateThickness',12,'Fixture plate thickness.')
+    dim('RollerDiameter',catalog('prs.roller_pitch_diameter_mm',4),'Roller diameter.')
+    dim('RollerLength',catalog('prs.engagement_mm',21.25),'Roller length.')
+    integer('Stations',16,'Roller stations.')
+    formula('StationPitch','(Parameters.PlateLength - 20 mm) / Parameters.Stations','Distance between stations.')
+    section('Fixture')
+    plate=box('Datum plate',0,0,0,P('PlateLength'),P('PlateWidth'),P('PlateThickness'),navy)
+    for i in range(16):
+        x=f'10 mm + ({i} + 0.5) * Parameters.StationPitch'
+        cyl(f'Roller {i+1}','Parameters.RollerDiameter / 2',P('RollerLength'),x,'Parameters.PlateWidth / 2',P('PlateThickness'),alloy)
+    box('Stop rail',0,'Parameters.PlateWidth / 2 + Parameters.RollerDiameter / 2',P('PlateThickness'),P('PlateLength'),'6 mm','8 mm',dark)
+    box('Probe bridge',0,'Parameters.PlateWidth - 10 mm',P('PlateThickness'),P('PlateLength'),'10 mm','Parameters.RollerLength + 20 mm',green)
+    cyl('Probe','3 mm','20 mm','10 mm + 0.5 * Parameters.StationPitch','Parameters.PlateWidth / 2','Parameters.PlateThickness + Parameters.RollerLength',red)
+    sheet('Datum plate',plate)
+
+@assembly('50_Module_assembly_jig','Module assembly jig')
+def assembly_jig():
+    dim('BaseLength',240,'Jig base length.')
+    dim('BaseWidth',140,'Jig base width.')
+    dim('BaseThickness',15,'Jig base thickness.')
+    dim('HousingDiameter',59.1,'SW-M0 housing outside diameter.')
+    dim('TubeDiameter',52.4,'PRS-M0 body outside diameter.')
+    dim('NestHeight',20,'Nest height.')
+    section('Jig')
+    box('Base',0,0,0,P('BaseLength'),P('BaseWidth'),P('BaseThickness'),navy)
+    a=ring('SW-M0 nest','Parameters.HousingDiameter / 2 + 8 mm','Parameters.HousingDiameter / 2',P('NestHeight'),'Parameters.BaseLength / 4','Parameters.BaseWidth / 2',P('BaseThickness'),alloy,
+           holes=bolt_x(3,'Parameters.HousingDiameter / 2 + 4 mm','2 mm'))
+    b=ring('PRS-M0 nest','Parameters.TubeDiameter / 2 + 8 mm','Parameters.TubeDiameter / 2',P('NestHeight'),'3 * Parameters.BaseLength / 4','Parameters.BaseWidth / 2',P('BaseThickness'),alloy,
+           holes=bolt_x(3,'Parameters.TubeDiameter / 2 + 4 mm','2 mm'))
+    cyl('Press column','10 mm','220 mm','Parameters.BaseLength / 2','Parameters.BaseWidth - 15 mm',P('BaseThickness'),dark)
+    box('Press arm','Parameters.BaseLength / 4 - 10 mm','Parameters.BaseWidth / 2 - 10 mm','Parameters.BaseThickness + 200 mm','Parameters.BaseLength / 4 + 20 mm','20 mm','20 mm',dark)
+    cyl('Press ram','8 mm','60 mm','Parameters.BaseLength / 4','Parameters.BaseWidth / 2','Parameters.BaseThickness + 140 mm',gold)
+    sheet('SW-M0 nest',a); sheet('PRS-M0 nest',b)
 
 if __name__=='__main__':
     print('catalog', 'loaded' if CATALOG else 'defaults', flush=True)

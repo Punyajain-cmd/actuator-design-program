@@ -1,0 +1,11 @@
+id,requirement,calculated,limit,state
+SW-M0-01,Module housing fits the T0 swing,59.1 mm,<= 80 mm,OPEN
+SW-M0-02,Output bearing radial load case,200 N,bearing to be selected,OPEN
+SW-M0-03,Output flange dowel shear at peak,64 MPa,<= 120 MPa,OPEN
+PRS-M0-01,Thrust pair static capacity,22.5 kN,bearing to be selected,OPEN
+PRS-M0-02,Output rod buckling safety at peak,174.7,>= 3,OPEN
+PRS-M0-03,Motor duty with reduction,1.71 N.m at 1800 rpm,measure on the bought motor,OPEN
+DRV-01,SW-M0 bus current,"3.2 A cont, 8.5 A peak",48 V planning bus,OPEN
+DRV-02,PRS-M0 bus current,"8.9 A cont, 26.6 A peak",48 V planning bus,OPEN
+TH-01,Housing temperature rise at screening load,unmeasured,record on R2 and L2,OPEN
+SW-R1-01,Dual-encoder torque against the bench sensor,later revision,bench sensor is ground truth,OPEN

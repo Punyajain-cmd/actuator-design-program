@@ -1,0 +1,4 @@
+id,step,required,result,instrument,operator,date,state
+C0-01,Master repeat,Ten repeats both directions on a length master. Expanded uncertainty at or below 2.89 um on cumulative lead.,,,,,OPEN
+C0-02,Roller match,Paired rollers at the same temperature. Expanded uncertainty at or below 0.27 um.,,,,,OPEN
+C0-03,Abbe,Scale remains on the part axis. Record any offset actually built.,,,,,OPEN

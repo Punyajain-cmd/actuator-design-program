@@ -1,0 +1,11 @@
+file,test,value,unit,limit,state,note
+c0_repeat.csv,c0_repeat,,,,OPEN,no readings
+wall_map.csv,wall_map,,,,OPEN,no readings
+tooth_spacing.csv,tooth_spacing,,,,OPEN,no readings
+lead_trace.csv,lead_trace,,,,OPEN,no readings
+roller_offsets.csv,roller_offsets,,,,OPEN,no readings
+hardness.csv,hardness,,,,OPEN,no readings
+rotary_run.csv,rotary_run,,,,OPEN,no readings
+lost_motion.csv,lost_motion,,,,OPEN,no readings
+linear_run.csv,linear_run,,,,OPEN,no readings
+torque_arm.csv,torque_arm,,,,OPEN,no readings

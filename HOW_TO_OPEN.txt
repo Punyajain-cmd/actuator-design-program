@@ -1,4 +1,4 @@
-Actuator design package, 25 December 2026
+Actuator design package, 28 December 2026
 
 Open any .FCStd file in FreeCAD 1.0. The drivers are in 00 | Parameters.
 Change a length, a tooth count, or an angle. A body that carries an expression follows it, and the schedule on the first drawing follows it.
@@ -23,6 +23,32 @@ Start with these models, all in CAD\FreeCAD
 29_H0_furnace               air furnace. Age at 482 C, then 52100 austenitize and temper
 30_P0_board                 one-layer board cell
 31_Q0_quench                oil quench tank. 52100 goes here between the austenitize and the temper
+32_D0_board                 D0 thermal-derate board, 42 mm, one layer
+33_SW_motor_envelope        SW-R0 motor envelope. Duty 0.46 N.m at 2400 rpm. Planning housing 59.79 mm
+34_PRS_motor_envelope       PRS-R0 motor envelope. Duty 4.88 N.m at 600 rpm. Planning housing 131.36 mm
+35_SW_R0_first_article      SW-R0 gearset, motor envelope, and D0 board
+36_PRS_R0_first_article     PRS-R0 screw, motor envelope, and D0 board
+
+Module and integration models, added 28 December 2026
+
+37_SW_M0_module             complete rotary module around SW-R0: housing, adapter, output bearing, flange, motor, D0
+38_SW_M0_parts              the machined SW-M0 parts laid out, one drawing each
+39_PRS_M0_module            complete linear module around PRS-R0. Change Extension to move the rod. The threaded set is 06_Linear_roller
+40_SW_R1_sensing            later dual-encoder torque sensing layout
+41_SW_ferrite_motor         ferrite motor candidate for SW-M0
+42_PRS_ferrite_motor        ferrite motor candidate for PRS-M0
+43_Drive_enclosure          motor drive enclosure and board layout
+44_Two_joint_arm            two SW-M0 modules in an arm. Change ShoulderAngle and ElbowAngle
+45_Knee_linkage             PRS-M0 driving a knee. Change KneeAngle
+46_SW_family                strain-wave size candidates
+47_PRS_family               roller-screw size candidates
+48_R2_module_fixture        SW-M0 on the rotary bench with the torque arm
+49_Roller_sorting           fixture for sorting rollers into a matched set
+50_Module_assembly_jig      assembly jig for both modules
+
+The first actuator board is board\D0. It is 42 mm, one copper layer, and it reports thermal derating.
+Until the dyno measures the trip temperatures, the board reports zero available torque and the reason UNMEASURED.
+Artwork is board\D0\D0_artwork.dxf. The copper check is board\D0\checks.json.
 
 STEP copies of every FreeCAD model are in CAD\STEP. A STEP file is the solid exported from the FCStd. Edit 00 | Parameters in the FCStd, then export again. The STEP file does not carry those parameters.
 
@@ -41,9 +67,15 @@ output\Q6-R7C                     R7C, the governing 6:1 carrier of the later fi
 output\Q6-Factory-F1, F2, F3, F4  manufacturing-equipment studies. F4 is on hold for fabrication, powered operation, and hot use
 output\Q6-Fixtures-R8 and R9      fixture studies for the R7C carrier
 output\Q6-Rigs-R8 and R9-Delivery rig studies. R9 is a prototype hold
-output\Q6-Prototype-R10 to R16    first-article fixture, panel, and guard work. R16 is the latest. Open output\Q6-Prototype-R16\README.md. Release state is HOLD
+output\Q6-Prototype-R10 to R22    first-article fixture, panel, and guard work. R22 is the latest review. Open output\Q6-Prototype-R22\README.md. Release state is HOLD. The only build-related activity covered is inert fit evaluation. R20 Fit templates M01 to M04 remain the inert shop exercise
 output\Robot CAD R1               an earlier copy of the models. Use CAD\FreeCAD in this package
-papers\                           design papers for SW-R0, PRS-R0, and the machines. Calculated values only. No coupon has been measured
+output\Q6-Closeout                closeout review of the 27 December package. Its CAD and design hashes describe that package
+papers\                           ten design papers covering the coupons, machines, D0, motors, modules, sensing, families, and production. Calculated values only. No coupon has been measured
+design\travelers\                 blank measurement rows for C0, SW-R0, PRS-R0, SW-M0, PRS-M0, the motors, and D0. An empty result is not a measurement
+design\expansion\                 module, motor, drive, thermal, family, sensing, uncertainty, robot, and production tables
+bench\                            measurement analysis. Fill the files in bench\data and run python -m bench.analyze
+control\                          offline joint and axis simulation. Run python -m control.joint
+site\index.html                   interactive overview of the design. Open it in a browser
 
 R16 depends on R12, R13, R14, and R15. Keep those folders as siblings. R15 remains the T2 and T2B assembly source. R16 adds the cutoff pod, the alignment gauge, and the T4 platen.
 
@@ -72,6 +104,12 @@ To regenerate the design record, from the package root:
 
     python -m design_model.run
 
+To refresh the module papers and the overview page after that:
+
+    python papers\write_module_papers.py
+    python papers\render_pdf.py
+    python site\build_site.py
+
 What is still a measurement
 
 Repeat a length master on C0, both directions.
@@ -81,5 +119,7 @@ Wire-EDM the tooth and the space, section the coupon, assemble them with the ell
 Measure the aging contraction on a coupon from the delivered heat. Age the flexspline and the circular spline together.
 Turn an unhardened roller-screw set, measure its lead on C0, then harden, quench, temper, section one blank, and grind.
 Run the screening loads on the rotary dyno and the linear bench.
+Measure each bought motor against the duty in the design record, and record the delivered housing.
+Measure the D0 trip temperatures on the dyno. Until then the board reports zero available torque.
 
 The later 6:1 fixtures stay on hold until the signed measurement rows in their own travelers are filled. Blank templates are not results.

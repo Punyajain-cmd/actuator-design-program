@@ -1,0 +1,4 @@
+id,step,required,result,instrument,operator,date,state
+D0-01,Trip start,Record the gear and motor temperatures at which the screening load can still be held.,,,,,OPEN
+D0-02,Trip limit,Record the temperatures at which available torque must reach zero.,,,,,OPEN
+D0-03,Unset report,"Until those temperatures are written, the board reports D0 UNMEASURED 0.0. An open or short sensor reports D0 SENSOR 0.0.",,,,,OPEN

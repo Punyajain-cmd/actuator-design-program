@@ -1,0 +1,7 @@
+id,step,required,result,instrument,operator,date,state
+PRS-01,Unhardened lead,Turn the set. Cut the unhardened thread. Measure lead on C0.,,,,,OPEN
+PRS-02,Match,Roller axial match on C0 before hardening.,,,,,OPEN
+PRS-03,Harden,Austenitize 830 C quench in Q0 temper at once at 180 C. Hardness 58 to 62 HRC.,,,,,OPEN
+PRS-04,Decarb,Section one hardened blank. Add atmosphere only if decarb is deeper than 150 um grind stock.,,,,,OPEN
+PRS-05,Grind,Grind lead cumulative mismatch and roller match. Measure again on C0.,,,,,OPEN
+PRS-06,Screening,5 kN continuous and 15 kN for 1 s. Nut temperature limit is set before the test.,,,,,OPEN

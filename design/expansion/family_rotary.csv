@@ -1,0 +1,7 @@
+cont_nm,peak_nm,ratio,module_mm,wall_mm,face_mm,pitch_d_mm,spline_od_mm,gearset_g,motor_nm,motor_rpm,motor_housing_mm,heat_w,binding,fits_t0_e0,status
+5.0,13.3,40.0,0.45,0.45,8.0,36.0,43.8,30.2,0.154,2400,41.5,7.2,ovalization,True,candidate after SW-R0 is measured
+10.0,26.7,40.0,0.45,0.45,8.0,36.0,43.8,30.2,0.307,2400,52.2,14.3,ovalization,True,candidate after SW-R0 is measured
+15.0,40.0,40.0,0.45,0.45,8.0,36.0,43.8,30.2,0.461,2400,59.8,21.5,ovalization,True,candidate after SW-R0 is measured
+20.0,53.3,40.0,0.45,0.45,8.0,36.0,43.8,30.2,0.614,2400,65.8,28.7,ovalization,True,candidate after SW-R0 is measured
+30.0,80.0,40.0,0.45,0.45,8.0,36.0,43.8,30.2,0.921,2400,75.3,43.0,tooth,True,candidate after SW-R0 is measured
+45.0,120.0,40.0,0.5,0.5,10.0,40.0,48.0,43.2,1.382,2400,86.2,64.5,tooth,True,candidate after SW-R0 is measured

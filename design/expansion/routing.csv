@@ -1,0 +1,23 @@
+module,op,station,operation,machine,planning_h
+SW-M0,10,Receiving,Check maraging bar hardness and certificate,Hardness tester,0.3
+SW-M0,20,T0,Turn flexspline and circular spline blanks,T0,2.0
+SW-M0,30,Inspect,Map the flexspline wall,Wall fixture,0.5
+SW-M0,40,E0,Wire-EDM teeth and cam ellipse,E0,6.0
+SW-M0,50,H0,Age flexspline and circular spline together,H0,3.5
+SW-M0,60,Inspect,Remeasure wall and tooth spacing,C0 index plate,1.0
+SW-M0,70,T0,"Turn housing, adapter, output tube, flange, shaft",T0,5.0
+SW-M0,80,P0,Build and check the D0 board,P0,1.5
+SW-M0,90,Assembly,"Assemble gearset, bearings, motor, and board",Bench,2.0
+SW-M0,100,R2,"Run-in, torque, heat, and lost motion",R2,2.0
+PRS-M0,10,Receiving,Check 52100 bar,Hardness tester,0.3
+PRS-M0,20,T0,"Turn screw, nut, and roller blanks",T0,3.0
+PRS-M0,30,H0,Austenitize,H0,1.0
+PRS-M0,40,Q0,Oil quench,Q0,0.2
+PRS-M0,50,H0,Temper immediately,H0,2.5
+PRS-M0,60,G0,Grind screw and nut threads,G0,3.0
+PRS-M0,70,G0,Grind 12 rollers plus spares,G0,6.4
+PRS-M0,80,C0,Measure lead and sort rollers into a matched set,C0,1.5
+PRS-M0,90,E0,Wire-EDM timing gears and anti-rotation key,E0,2.5
+PRS-M0,100,T0,"Turn body tube, rod, housings, and eyes",T0,5.0
+PRS-M0,110,Assembly,"Phase the nut, preload the thrust pair, fit motor",Bench,3.0
+PRS-M0,120,L2,"Run-in, force, heat, and lost motion",L2,2.0

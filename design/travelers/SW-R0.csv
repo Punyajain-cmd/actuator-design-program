@@ -1,0 +1,10 @@
+id,step,required,result,instrument,operator,date,state
+SW-01,Incoming hardness,Solution-annealed 18Ni-250 about 30 HRC. Do not anneal again.,,,,,OPEN
+SW-02,Wall,Three turned rings. A wall thicker than 0.669 mm fails the ovalization screen.,,,,,OPEN
+SW-03,EDM coupon,Rough cut and skim cuts. Section the tooth and the space. Record recast.,,,,,OPEN
+SW-04,Aging coupon,Measure contraction on a coupon from the delivered heat before the rings are cut to size.,,,,,OPEN
+SW-05,Age together,Age flexspline and circular spline together face down on the age plate at 482 C for 3 h. Remeasure wall and tooth spacing.,,,,,OPEN
+SW-06,Mesh,Assemble tooth space and turned ellipse. Measure ratio lost motion and temperature at 15 N.m.,,,,,OPEN
+SW-07,Fatigue,10 million wave-generator revolutions at the design deflection then a crack check.,,,,,OPEN
+SW-08,Screening,15 N.m at 60 rpm for 30 min and 40 N.m at 60 rpm for 1 s. Bench torque sensor is ground truth.,,,,,OPEN
+SW-09,Thermal derate,Reported available torque stays at or below the torque that holds temperature. Log the reason. Trip temperatures are written only after this measurement.,,,,,OPEN

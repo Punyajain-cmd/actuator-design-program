@@ -1,0 +1,12 @@
+{
+  "board_mm": 42.0,
+  "layers": 1,
+  "parts": 13,
+  "pads": 36,
+  "tracks": 44,
+  "jumpers": 4,
+  "min_gap_mm": 0.6,
+  "issues": [],
+  "decision": "HOLD",
+  "trip_temperatures": "unset until the dyno measures them"
+}

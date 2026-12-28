@@ -1,0 +1,7 @@
+id,step,required,result,instrument,operator,date,state
+M-01,SW continuous,Bought motor holds at least 0.46 N.m at 2400 rpm. Record the measured torque and speed.,,,,,OPEN
+M-02,SW peak,Bought motor holds at least 1.23 N.m for 1 s. Record the measured torque.,,,,,OPEN
+M-03,SW envelope,Record the delivered housing diameter length and shaft. Replace the CAD envelope with those measurements.,,,,,OPEN
+M-04,PRS continuous,Bought motor holds at least 4.88 N.m at 600 rpm. Record the measured torque and speed.,,,,,OPEN
+M-05,PRS peak,Bought motor holds at least 14.65 N.m for 1 s. Record the measured torque.,,,,,OPEN
+M-06,PRS envelope,Record the delivered housing diameter length and shaft.,,,,,OPEN

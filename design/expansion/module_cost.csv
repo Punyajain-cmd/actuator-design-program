@@ -1,0 +1,4 @@
+volume,sw_m0_transmission_inr,sw_m0_other_parts_inr,sw_m0_assembly_test_inr,sw_m0_per_accepted_inr,prs_m0_transmission_inr,prs_m0_other_parts_inr,prs_m0_assembly_test_inr,prs_m0_per_accepted_inr,module_yield_assumed,note
+10,45087,27395,2600,83424,40574,44145,3200,97688,0.9,"planning allowances, not quotes; grinder amortization excluded"
+100,30058,21396,1820,56078,23185,34612,2240,63196,0.95,"planning allowances, not quotes; grinder amortization excluded"
+1000,25048,15918,1300,43128,19094,25782,1600,47425,0.98,"planning allowances, not quotes; grinder amortization excluded"

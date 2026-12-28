@@ -291,10 +291,41 @@ class Machines:
 
 
 @dataclass
+class Modules:
+    """SW-M0 and PRS-M0 module geometry. Matches design_model/module.py."""
+
+    housing_wall_mm: float = 4.0
+    adapter_mm: float = 6.0
+    output_tube_length_mm: float = 16.0
+    output_tube_wall_mm: float = 2.0
+    output_bearing_section_mm: float = 6.0
+    output_bearing_width_mm: float = 10.0
+    output_flange_mm: float = 5.0
+    sw_motor_diameter_mm: float = 59.79
+    sw_motor_length_mm: float = 53.22
+
+    tube_wall_mm: float = 3.0
+    rod_wall_mm: float = 3.0
+    thrust_width_mm: float = 20.0
+    thrust_od_mm: float = 42.0
+    end_cap_mm: float = 8.0
+    key_width_mm: float = 6.0
+    key_length_mm: float = 16.0
+    reduction_length_mm: float = 20.0
+    prs_motor_diameter_mm: float = 92.65
+    prs_motor_length_mm: float = 71.47
+
+    arm_link_mm: float = 300.0
+    knee_lever_mm: float = 40.0
+    knee_anchor_mm: float = 250.0
+
+
+@dataclass
 class Model:
     sw: StrainWave = field(default_factory=StrainWave)
     prs: RollerScrew = field(default_factory=RollerScrew)
     machines: Machines = field(default_factory=Machines)
+    modules: Modules = field(default_factory=Modules)
 
 
 # The model the build uses. Edit the defaults above, or replace this instance.

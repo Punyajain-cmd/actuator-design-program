@@ -1,0 +1,16 @@
+ref,qty,item,note
+U1,1,ATtiny85 DIP-8,Program before the trip temperatures are written
+R1,1,10 k,"Gear NTC pull-up. NTC curve is measured, not assumed"
+R2,1,10 k,"Motor NTC pull-up. NTC curve is measured, not assumed"
+R4,1,10 k,Reset pull-up
+R3,1,1 k,LED
+C1,1,100 nF,Supply
+D1,1,LED,Lights while the report is HOLD or DERATE
+J1,1,4-pin header,"VCC, GND, TX, LIMIT"
+J2,1,4-pin header,"Gear NTC, GND, motor NTC, GND"
+W1,1,Insulated jumper,Motor NTC crosses the one copper layer
+W2,1,Insulated jumper,LED ground crosses the supply spine
+W3,1,Insulated jumper,Header ground crosses the supply bus
+W4,1,Insulated jumper,Reset crosses the gear thermistor copper
+NTC,2,10 k NTC,"Off board, on the gear housing and the motor"
+PCB,1,42 mm one-layer blank,Made on P0

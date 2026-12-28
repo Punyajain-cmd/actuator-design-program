@@ -1,0 +1,6 @@
+id,step,required,result,instrument,operator,date,state
+SWM0-01,Housing bore,Measure the output bearing bore and its runout to the spline seat.,,,,,OPEN
+SWM0-02,Output bearing,Record the selected bearing and its radial play after fitting.,,,,,OPEN
+SWM0-03,Output flange,Check the dowel fit and the flange runout.,,,,,OPEN
+SWM0-04,Drive current,Record bus current at the continuous and peak screening loads.,,,,,OPEN
+SWM0-05,Temperature rise,Record housing temperature rise at the screening load.,,,,,OPEN

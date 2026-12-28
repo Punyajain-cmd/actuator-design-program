@@ -1,0 +1,8 @@
+lever_mm,stroke_mm,worst_force_n,worst_peak_n,speed_mm_s_at_2rad_s,within_prs_r0_force,within_prs_r0_stroke
+15,21.2,5902,15738,30.0,False,True
+20,28.2,4489,11971,40.0,True,True
+25,35.3,3642,9712,50.0,True,True
+30,42.3,3078,8207,60.0,True,True
+40,56.2,2373,6329,80.0,True,True
+50,70.0,1952,5205,100.0,True,True
+60,83.6,1672,4457,120.0,True,True
